@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 )
@@ -8,7 +9,7 @@ import (
 func main() {
 	// args := os.Args[1:]
 	// if len(args) == 2 {
-	content := "it (cap) was the best of times, it was the worst of times (up)" // args[0]
+	content := "1E (hex) files were added" // args[0]
 	//out := args[1]
 	//if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
 	// fmt.Println("Please add two text files")
@@ -58,34 +59,47 @@ func main() {
 					}
 				}
 			}
+			if str1 == "up" {
+				if x != 0 {
+					for i := n - 1; i >= n-x; i-- {
+						tab[i] = strings.ToUpper(tab[i])
+						str1 = ""
+					}
+				} else {
+					tab[n-1] = strings.ToUpper(tab[n-1])
+					str1 = ""
+				}
+			} else if str1 == "low" {
+				if x != 0 {
+					for i := n - 1; i >= n-x; i-- {
+						tab[i] = strings.ToLower(tab[i])
+						str1 = ""
+					}
+				} else {
+					tab[n-1] = strings.ToLower(tab[n-1])
+					str1 = ""
+				}
+			} else if str1 == "cap" {
+				if x != 0 {
+					for i := n - 1; i >= n-x; i-- {
+						tab[i] = strings.Title(tab[i])
+						str1 = ""
+					}
+				} else {
+					tab[n-1] = strings.Title(tab[n-1])
+					str1 = ""
+				}
+			} else if str1 == "hex" {
+				num := tab[n-1]
+				dec, err := strconv.ParseInt(num, 16, 64)
+				if err != nil {
+					fmt.Println("Invalid number")
+				}
+				tab[n-1] = string(rune(dec))
+			}
 		}
 	}
 	// Gestion up low cap
-	if str1 == "up" {
-		if x != 0 {
-			for i := n - 1; i >= n-x; i-- {
-				tab[i] = strings.ToUpper(tab[i])
-			}
-		} else {
-			tab[n-1] = strings.ToUpper(tab[n-1])
-		}
-	} else if str1 == "low" {
-		if x != 0 {
-			for i := n - 1; i >= n-x; i-- {
-				tab[i] = strings.ToLower(tab[i])
-			}
-		} else {
-			tab[n-1] = strings.ToLower(tab[n-1])
-		}
-	} else if str1 == "cap" {
-		if x != 0 {
-			for i := n - 1; i >= n-x; i-- {
-				tab[i] = strings.ToTitle(tab[i])
-			}
-		} else {
-			tab[n-1] = strings.ToTitle(tab[n-1])
-		}
-	}
 }
 
 //}
@@ -95,10 +109,7 @@ func main() {
 
 func isNum(s string) bool {
 	_, err := strconv.Atoi(s)
-	if err != nil {
-		return false
-	}
-	return true
+	return err == nil
 }
 
 // func casewords(s string)

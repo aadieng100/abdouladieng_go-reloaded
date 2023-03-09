@@ -8,7 +8,7 @@ import (
 func main() {
 	// args := os.Args[1:]
 	// if len(args) == 2 {
-	content := "It has been 10 (bin) years" // args[0]
+	content := "I am exactly how they describe me: ' awesome '" // args[0]
 	//out := args[1]
 	//if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
 	// fmt.Println("Please add two text files")
@@ -20,8 +20,10 @@ func main() {
 	// Placement de tout les mots separer par un espace dans le tableau
 	var tab []string
 	var tab1 []string
+	var tmp []string
 	var str string
 	var str1 string
+	var str2 string
 	// n est l'index de l'instance
 	n := 0
 	// x est le nombre de mot a modifié
@@ -44,6 +46,13 @@ func main() {
 				i++
 			}
 			str += ")"
+		}
+		if string(content[i]) == "'" {
+			for string(content[i]) != "'" {
+				str += string(content[i])
+				i++
+			}
+			str += "'"
 		}
 		if i == len(content)-1 && str != "" {
 			tab = append(tab, str)
@@ -116,9 +125,35 @@ func main() {
 	}
 	for i := 0; i < len(tab1); i++ {
 		if string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";" {
-			if tab1[i-1] != "" {
-				a := len(tab[i]) - 1
-				tab1[i][a] = tab1[i][0]
+			if i != len(tab1)-1 && string(tab1[i][1]) != "." {
+				tab1[i-1] = tab1[i-1] + string(tab1[i][0])
+				tab1[i] = tab1[i][1:]
+			} else {
+				tab1[i-1] = tab1[i-1] + string(tab1[i])
+				tab1 = tab1[:len(tab1)-1]
+			}
+		}
+	}
+	for i := 0; i < len(tab1); i++ {
+		if string(tab1[i]) == "..." || string(tab1[i]) == "?!" {
+			tab1[i-1] = tab1[i-1] + string(tab1[i])
+			tab1[i] = ""
+		}
+		if tab1[i] != "" && tab1[i] != "'" {
+			tmp = append(tmp, tab1[i])
+		}
+	}
+	tab1 = nil
+	tab1 = tmp
+	for i := 0; i < len(tab1); i++ {
+		if string(tab1[i][0]) == "'" && string(tab1[i][len(tab1[i])-1]) == "'" {
+			for j := range tab1[i] {
+				if string(tab1[i][j]) != " " {
+					str2 += string(tab1[i][j])
+				}
+			}
+			if str2 != "" {
+				tab1[i] = str2
 			}
 		}
 	}

@@ -1,39 +1,35 @@
 package main
 
 import (
-	"fmt"
-	"io/ioutil"
-	"os"
 	"strconv"
 	"strings"
 )
 
 func main() {
-	args := os.Args[1:]
-	if len(args) == 2 {
-		inp := args[0]
-		out := args[1]
-		if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-			fmt.Println("Please add two text files")
-			return
-		} else {
-
-		}
-	}
-}
-
-// Gestion des convertions de majuscule, minuscule, titre
-func convertword(s string) {
-	file, _ := ioutil.ReadFile(s)
+	// args := os.Args[1:]
+	// if len(args) == 2 {
+	content := "it (cap) was the best of times, it was the worst of times (up)" // args[0]
+	//out := args[1]
+	//if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+	// fmt.Println("Please add two text files")
+	// return
+	//} else {
+	// Recuperation du texte dans le premier fichier texte
+	//file, _ := ioutil.ReadFile(inp)
+	//content := string(file)
+	// Placement de tout les mots separer par un espace dans le tableau
 	var tab []string
 	var str string
 	var str1 string
-	//n est l'index de l'instance
+	// n est l'index de l'instance
 	n := 0
-	//x est le nombre de mot a modifié
+	// x est le nombre de mot a modifié
 	x := 0
-	content := string(file)
 	for i := 0; i < len(content); i++ {
+		for string(content[i]) != " " && string(content[i]) != "(" {
+			str += string(content[i])
+			i++
+		}
 		if str != "" {
 			tab = append(tab, str)
 			str = ""
@@ -43,8 +39,8 @@ func convertword(s string) {
 				str += string(content[i])
 				i++
 			}
+			str += ")"
 		}
-		str += string(content[i])
 		if i == len(content)-1 && str != "" {
 			tab = append(tab, str)
 		}
@@ -52,22 +48,22 @@ func convertword(s string) {
 	for i := 0; i < len(tab); i++ {
 		if string(tab[i][0]) == "(" {
 			n = i
+			for i, word := range tab[n] {
+				if i > 0 && i < len(tab[n])-1 {
+					if !isNum(string(word)) && word != ',' && word != ' ' {
+						str1 += string(word)
+					}
+					if isNum(string(word)) {
+						x, _ = strconv.Atoi(string(word))
+					}
+				}
+			}
 		}
 	}
-
-	for i, word := range tab[n] {
-		if i > 0 && i < len(tab[n])-1 {
-			if !isNum(string(word)) && word != ',' && word != ' ' {
-				str1 += string(word)
-			}
-			if isNum(string(word)) {
-				x, _ = strconv.Atoi(string(word))
-			}
-		}
-	}
+	// Gestion up low cap
 	if str1 == "up" {
 		if x != 0 {
-			for i := len(tab[n]) - x; i < len(tab[n]); i++ {
+			for i := n - 1; i >= n-x; i-- {
 				tab[i] = strings.ToUpper(tab[i])
 			}
 		} else {
@@ -75,7 +71,7 @@ func convertword(s string) {
 		}
 	} else if str1 == "low" {
 		if x != 0 {
-			for i := len(tab[n]) - x; i < len(tab[n]); i++ {
+			for i := n - 1; i >= n-x; i-- {
 				tab[i] = strings.ToLower(tab[i])
 			}
 		} else {
@@ -83,7 +79,7 @@ func convertword(s string) {
 		}
 	} else if str1 == "cap" {
 		if x != 0 {
-			for i := len(tab[n]) - x; i < len(tab[n]); i++ {
+			for i := n - 1; i >= n-x; i-- {
 				tab[i] = strings.ToTitle(tab[i])
 			}
 		} else {
@@ -91,6 +87,11 @@ func convertword(s string) {
 		}
 	}
 }
+
+//}
+//}
+
+// Gestion des convertions de majuscule, minuscule, titre
 
 func isNum(s string) bool {
 	_, err := strconv.Atoi(s)
@@ -100,16 +101,13 @@ func isNum(s string) bool {
 	return true
 }
 
-func casewords(s string)
+// func casewords(s string)
 
-func convertbase(s string) {
+// func convertbase(s string) {
+// }
 
-}
+// func punctuation(s string) {
+// }
 
-func punctuation(s string) {
-
-}
-
-func vowel(s string) {
-
-}
+// func vowel(s string) {
+// }

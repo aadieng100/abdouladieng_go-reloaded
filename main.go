@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 )
@@ -9,7 +8,7 @@ import (
 func main() {
 	// args := os.Args[1:]
 	// if len(args) == 2 {
-	content := "1E (hex) files were added" // args[0]
+	content := "It has been 10 (bin) years" // args[0]
 	//out := args[1]
 	//if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
 	// fmt.Println("Please add two text files")
@@ -20,6 +19,7 @@ func main() {
 	//content := string(file)
 	// Placement de tout les mots separer par un espace dans le tableau
 	var tab []string
+	var tab1 []string
 	var str string
 	var str1 string
 	// n est l'index de l'instance
@@ -29,6 +29,9 @@ func main() {
 	for i := 0; i < len(content); i++ {
 		for string(content[i]) != " " && string(content[i]) != "(" {
 			str += string(content[i])
+			if i+1 == len(content) {
+				break
+			}
 			i++
 		}
 		if str != "" {
@@ -93,9 +96,29 @@ func main() {
 				num := tab[n-1]
 				dec, err := strconv.ParseInt(num, 16, 64)
 				if err != nil {
-					fmt.Println("Invalid number")
+					panic(err)
 				}
-				tab[n-1] = string(rune(dec))
+				tab[n-1] = strconv.Itoa(int(dec))
+			} else if str1 == "bin" {
+				num := tab[n-1]
+				bin, err := strconv.ParseInt(num, 2, 64)
+				if err != nil {
+					panic(err)
+				}
+				tab[n-1] = strconv.Itoa(int(bin))
+			}
+		}
+	}
+	for i, word := range tab {
+		if string(tab[i][0]) != "(" {
+			tab1 = append(tab1, word)
+		}
+	}
+	for i := 0; i < len(tab1); i++ {
+		if string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";" {
+			if tab1[i-1] != "" {
+				a := len(tab[i]) - 1
+				tab1[i][a] = tab1[i][0]
 			}
 		}
 	}

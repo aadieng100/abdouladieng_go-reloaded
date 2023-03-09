@@ -1,8 +1,6 @@
 package main
 
 import (
-	"fmt"
-	"io/ioutil"
 	"os"
 	"strconv"
 	"strings"
@@ -11,166 +9,166 @@ import (
 func main() {
 	args := os.Args[1:]
 	if len(args) == 2 {
-		inp := args[0]
-		out := args[1]
-		if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-			fmt.Println("Please add two text files")
-			return
-		} else {
-			// Recuperation du texte dans le premier fichier texte
-			file, _ := ioutil.ReadFile(inp)
-			content := string(file)
-			// Placement de tout les mots separer par un espace dans le tableau
-			var tab []string
-			var tab1 []string
-			var tmp []string
-			var str string
-			var str1 string
-			// n est l'index de l'instance
-			n := 0
-			// x est le nombre de mot a modifié
-			x := 0
-			for i := 0; i < len(content); i++ {
-				for string(content[i]) != " " && string(content[i]) != "(" {
+		//inp := args[0]
+		//out := args[1]
+		//if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+		// 	fmt.Println("Please add two text files")
+		// 	return
+		// } else {
+		// Recuperation du texte dans le premier fichier texte
+		// file, _ := ioutil.ReadFile(inp)
+		content := "it (cap) was the best of times, it was the worst of times (up) , it was the age of wisdom, it was the age of foolishness (cap, 6) , it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of darkness, it was the spring of hope, IT WAS THE (low, 3) winter of despair." //string(file)
+		// Placement de tout les mots separer par un espace dans le tableau
+		var tab []string
+		var tab1 []string
+		var tmp []string
+		var str string
+		var str1 string
+		// n est l'index de l'instance
+		n := 0
+		// x est le nombre de mot a modifié
+		x := 0
+		for i := 0; i < len(content); i++ {
+			for string(content[i]) != " " && string(content[i]) != "(" {
+				str += string(content[i])
+				if i+1 == len(content) {
+					break
+				}
+				i++
+			}
+			if str != "" {
+				tab = append(tab, str)
+				str = ""
+			}
+			if string(content[i]) == "(" {
+				for string(content[i]) != ")" {
 					str += string(content[i])
-					if i+1 == len(content) {
-						break
-					}
 					i++
 				}
-				if str != "" {
-					tab = append(tab, str)
-					str = ""
-				}
-				if string(content[i]) == "(" {
-					for string(content[i]) != ")" {
-						str += string(content[i])
-						i++
-					}
-					str += ")"
-				}
-				if string(content[i]) == "'" {
-					for string(content[i]) != "'" {
-						str += string(content[i])
-						i++
-					}
-				}
-				if i == len(content)-1 && str != "" {
-					tab = append(tab, str)
+				str += ")"
+			}
+			if string(content[i]) == "'" {
+				for string(content[i]) != "'" {
+					str += string(content[i])
+					i++
 				}
 			}
-			for i := 0; i < len(tab); i++ {
-				if string(tab[i][0]) == "(" {
-					n = i
-					for i, word := range tab[n] {
-						if i > 0 && i < len(tab[n])-1 {
-							if !isNum(string(word)) && word != ',' && word != ' ' {
-								str1 += string(word)
-							}
-							if isNum(string(word)) {
-								x, _ = strconv.Atoi(string(word))
-							}
-						}
-					}
-					if str1 == "up" {
-						if x != 0 {
-							for i := n - 1; i >= n-x; i-- {
-								tab[i] = strings.ToUpper(tab[i])
-								str1 = ""
-							}
-						} else {
-							tab[n-1] = strings.ToUpper(tab[n-1])
-							str1 = ""
-						}
-					} else if str1 == "low" {
-						if x != 0 {
-							for i := n - 1; i >= n-x; i-- {
-								tab[i] = strings.ToLower(tab[i])
-								str1 = ""
-							}
-						} else {
-							tab[n-1] = strings.ToLower(tab[n-1])
-							str1 = ""
-						}
-					} else if str1 == "cap" {
-						if x != 0 {
-							for i := n - 1; i >= n-x; i-- {
-								tab[i] = strings.Title(tab[i])
-								str1 = ""
-							}
-						} else {
-							tab[n-1] = strings.Title(tab[n-1])
-							str1 = ""
-						}
-					} else if str1 == "hex" {
-						num := tab[n-1]
-						dec, err := strconv.ParseInt(num, 16, 64)
-						if err != nil {
-							panic(err)
-						}
-						tab[n-1] = strconv.Itoa(int(dec))
-					} else if str1 == "bin" {
-						num := tab[n-1]
-						bin, err := strconv.ParseInt(num, 2, 64)
-						if err != nil {
-							panic(err)
-						}
-						tab[n-1] = strconv.Itoa(int(bin))
-					}
-				}
+			if i == len(content)-1 && str != "" {
+				tab = append(tab, str)
 			}
-			for i, word := range tab {
-				if string(tab[i][0]) != "(" {
-					tab1 = append(tab1, word)
-				}
-			}
-			for i := 0; i < len(tab1); i++ {
-				if string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";" {
-					if i != len(tab1)-1 && string(tab1[i][1]) != "." {
-						tab1[i-1] = tab1[i-1] + string(tab1[i][0])
-						tab1[i] = tab1[i][1:]
-					} else {
-						tab1[i-1] = tab1[i-1] + string(tab1[i])
-						tab1 = tab1[:len(tab1)-1]
-					}
-				}
-			}
-			for i := 0; i < len(tab1); i++ {
-				if string(tab1[i]) == "..." || string(tab1[i]) == "?!" {
-					tab1[i-1] = tab1[i-1] + string(tab1[i])
-					tab1[i] = ""
-				}
-				if tab1[i] != "" {
-					tmp = append(tmp, tab1[i])
-				}
-			}
-			tab1 = nil
-			tab1 = tmp
-			tmp = nil
-			for i := 0; i < len(tab1); i++ {
-				if i > 0 && i+1 != len(tab1) && string(tab1[i-1]) == "'" && string(tab1[i+1]) == "'" {
-					tab1[i] = tab1[i-1] + tab1[i] + tab1[i+1]
-				}
-				// Gestion up low cap
-				if tab1[i] != "'" {
-					tmp = append(tmp, tab1[i])
-				}
-			}
-			tab1 = nil
-			tab1 = tmp
-			for i := 0; i < len(tab1); i++ {
-				if tab1[i] == "a" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
-					tab1[i] = "an"
-				}
-				if tab1[i] == "A" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
-					tab1[i] = "An"
-				}
-			}
-			out = strings.Join(tab1, " ")
 		}
-	} else {
-		fmt.Println("Please add two text files")
+		for i := 0; i < len(tab); i++ {
+			if string(tab[i][0]) == "(" {
+				n = i
+				for i, word := range tab[n] {
+					if i > 0 && i < len(tab[n])-1 {
+						if !isNum(string(word)) && word != ',' && word != ' ' {
+							str1 += string(word)
+						}
+						if isNum(string(word)) {
+							x, _ = strconv.Atoi(string(word))
+						}
+					}
+				}
+				if str1 == "up" {
+					if x != 0 {
+						for i := n - 1; i >= n-x; i-- {
+							tab[i] = strings.ToUpper(tab[i])
+							str1 = ""
+						}
+					} else {
+						tab[n-1] = strings.ToUpper(tab[n-1])
+						str1 = ""
+					}
+				} else if str1 == "low" {
+					if x != 0 {
+						for i := n - 1; i >= n-x; i-- {
+							tab[i] = strings.ToLower(tab[i])
+							str1 = ""
+						}
+					} else {
+						tab[n-1] = strings.ToLower(tab[n-1])
+						str1 = ""
+					}
+				} else if str1 == "cap" {
+					if x != 0 {
+						for i := n - 1; i >= n-x; i-- {
+							tab[i] = strings.Title(tab[i])
+							str1 = ""
+						}
+					} else {
+						tab[n-1] = strings.Title(tab[n-1])
+						str1 = ""
+					}
+				} else if str1 == "hex" {
+					num := tab[n-1]
+					dec, err := strconv.ParseInt(num, 16, 64)
+					if err != nil {
+						panic(err)
+					}
+					tab[n-1] = strconv.Itoa(int(dec))
+				} else if str1 == "bin" {
+					num := tab[n-1]
+					bin, err := strconv.ParseInt(num, 2, 64)
+					if err != nil {
+						panic(err)
+					}
+					tab[n-1] = strconv.Itoa(int(bin))
+				}
+			}
+		}
+		for i, word := range tab {
+			if string(tab[i][0]) != "(" {
+				tab1 = append(tab1, word)
+			}
+		}
+		for i := 0; i < len(tab1); i++ {
+			if string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";" {
+				if i != len(tab1)-1 && string(tab1[i][1]) != "." {
+					tab1[i-1] = tab1[i-1] + string(tab1[i][0])
+					tab1[i] = tab1[i][1:]
+				} else {
+					tab1[i-1] = tab1[i-1] + string(tab1[i])
+					tab1 = tab1[:len(tab1)-1]
+				}
+			}
+		}
+		for i := 0; i < len(tab1); i++ {
+			if string(tab1[i]) == "..." || string(tab1[i]) == "?!" {
+				tab1[i-1] = tab1[i-1] + string(tab1[i])
+				tab1[i] = ""
+			}
+			if tab1[i] != "" {
+				tmp = append(tmp, tab1[i])
+			}
+		}
+		tab1 = nil
+		tab1 = tmp
+		tmp = nil
+		for i := 0; i < len(tab1); i++ {
+			if i > 0 && i+1 != len(tab1) && string(tab1[i-1]) == "'" && string(tab1[i+1]) == "'" {
+				tab1[i] = tab1[i-1] + tab1[i] + tab1[i+1]
+			}
+			// Gestion up low cap
+			if tab1[i] != "'" {
+				tmp = append(tmp, tab1[i])
+			}
+		}
+		tab1 = nil
+		tab1 = tmp
+		for i := 0; i < len(tab1); i++ {
+			if tab1[i] == "a" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
+				tab1[i] = "an"
+			}
+			if tab1[i] == "A" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
+				tab1[i] = "An"
+			}
+		}
+		//out = strings.Join(tab1, " ")
 	}
+	// } else {
+	// 	fmt.Println("Please add two text files")
+	// }
 }
 
 func isNum(s string) bool {

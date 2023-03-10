@@ -83,6 +83,7 @@ func main() {
 							tab[n-1] = strings.ToUpper(tab[n-1])
 							str1 = ""
 						}
+						x = 0
 					} else if str1 == "low" {
 						if x != 0 {
 							for i := n - 1; i >= n-x; i-- {
@@ -93,6 +94,7 @@ func main() {
 							tab[n-1] = strings.ToLower(tab[n-1])
 							str1 = ""
 						}
+						x = 0
 					} else if str1 == "cap" {
 						if x != 0 {
 							for i := n - 1; i >= n-x; i-- {
@@ -103,6 +105,7 @@ func main() {
 							tab[n-1] = strings.Title(tab[n-1])
 							str1 = ""
 						}
+						x = 0
 					} else if str1 == "hex" {
 						num := tab[n-1]
 						dec, err := strconv.ParseInt(num, 16, 64)
@@ -168,10 +171,16 @@ func main() {
 			tab1 = tmp
 			tmp = nil
 			for i := 0; i < len(tab1); i++ {
-				if i > 0 && i+1 != len(tab1) && string(tab1[i-1]) == "'" && string(tab1[i+1]) == "'" {
-					tab1[i] = tab1[i-1] + tab1[i] + tab1[i+1]
+				if string(tab1[i]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
+					tab1[i+1] = tab1[i] + tab1[i+1]
 				}
-				// Gestion up low cap
+			}
+			for i := 0; i < len(tab1); i++ {
+				if i == len(tab1)-1 && tab1[i] == "'" {
+					tab1[i-1] = tab1[i-1] + tab1[i]
+				}
+			}
+			for i := 0; i < len(tab1); i++ {
 				if tab1[i] != "'" {
 					tmp = append(tmp, tab1[i])
 				}
@@ -199,6 +208,7 @@ func main() {
 				log.Fatal(err2)
 			}
 		}
+
 	} else {
 		fmt.Println("Please add two text files")
 	}

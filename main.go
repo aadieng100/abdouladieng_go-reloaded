@@ -187,7 +187,7 @@ func main() {
 				}
 			}
 			result := strings.Join(tab1, " ") + "\n"
-			f, err := os.Create("result.txt")
+			f, err := os.Create(out)
 			if err != nil {
 				log.Fatal(err)
 			}

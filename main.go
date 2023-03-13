@@ -73,59 +73,60 @@ func main() {
 							}
 						}
 					}
-					if x > len(tab)-1 {
+					if n >= x {
+						if str1 == "up" {
+							if x != 0 {
+								for i := n - 1; i >= n-x; i-- {
+									tab[i] = strings.ToUpper(tab[i])
+									str1 = ""
+								}
+							} else {
+								tab[n-1] = strings.ToUpper(tab[n-1])
+								str1 = ""
+							}
+							x = 0
+						} else if str1 == "low" {
+							if x != 0 {
+								for i := n - 1; i >= n-x; i-- {
+									tab[i] = strings.ToLower(tab[i])
+									str1 = ""
+								}
+							} else {
+								tab[n-1] = strings.ToLower(tab[n-1])
+								str1 = ""
+							}
+							x = 0
+						} else if str1 == "cap" {
+							if x != 0 {
+								for i := n - 1; i >= n-x; i-- {
+									tab[i] = strings.Title(tab[i])
+									str1 = ""
+								}
+							} else {
+								tab[n-1] = strings.Title(tab[n-1])
+								str1 = ""
+							}
+							x = 0
+						} else if str1 == "hex" {
+							num := tab[n-1]
+							dec, err := strconv.ParseInt(num, 16, 64)
+							if err != nil {
+								panic(err)
+							}
+							tab[n-1] = strconv.Itoa(int(dec))
+							str1 = ""
+						} else if str1 == "bin" {
+							num := tab[n-1]
+							dec, err := strconv.ParseInt(num, 2, 64)
+							if err != nil {
+								panic(err)
+							}
+							tab[n-1] = strconv.Itoa(int(dec))
+							str1 = ""
+						}
+					} else {
 						fmt.Println("Number of words to modify is superior than number of word")
 						return
-					}
-					if str1 == "up" {
-						if x != 0 {
-							for i := n - 1; i >= n-x; i-- {
-								tab[i] = strings.ToUpper(tab[i])
-								str1 = ""
-							}
-						} else {
-							tab[n-1] = strings.ToUpper(tab[n-1])
-							str1 = ""
-						}
-						x = 0
-					} else if str1 == "low" {
-						if x != 0 {
-							for i := n - 1; i >= n-x; i-- {
-								tab[i] = strings.ToLower(tab[i])
-								str1 = ""
-							}
-						} else {
-							tab[n-1] = strings.ToLower(tab[n-1])
-							str1 = ""
-						}
-						x = 0
-					} else if str1 == "cap" {
-						if x != 0 {
-							for i := n - 1; i >= n-x; i-- {
-								tab[i] = strings.Title(tab[i])
-								str1 = ""
-							}
-						} else {
-							tab[n-1] = strings.Title(tab[n-1])
-							str1 = ""
-						}
-						x = 0
-					} else if str1 == "hex" {
-						num := tab[n-1]
-						dec, err := strconv.ParseInt(num, 16, 64)
-						if err != nil {
-							panic(err)
-						}
-						tab[n-1] = strconv.Itoa(int(dec))
-						str1 = ""
-					} else if str1 == "bin" {
-						num := tab[n-1]
-						dec, err := strconv.ParseInt(num, 2, 64)
-						if err != nil {
-							panic(err)
-						}
-						tab[n-1] = strconv.Itoa(int(dec))
-						str1 = ""
 					}
 				}
 			}

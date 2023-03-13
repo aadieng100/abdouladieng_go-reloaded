@@ -73,6 +73,10 @@ func main() {
 							}
 						}
 					}
+					if x > len(tab)-1 {
+						fmt.Println("Number of words to modify is superior than number of word")
+						return
+					}
 					if str1 == "up" {
 						if x != 0 {
 							for i := n - 1; i >= n-x; i-- {

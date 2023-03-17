@@ -67,12 +67,21 @@ func main() {
 			for i := 0; i < len(tab); i++ {
 				if string(tab[i][0]) == "(" {
 					n = i
-					for i, word := range tab[n] {
-						if i > 0 && i < len(tab[n])-1 {
+					a := tab[n]
+					m := ""
+					for i, word := range a {
+						if i > 0 && i < len(a)-1 {
 							if !isNum(string(word)) && word != ',' && word != ' ' {
 								str1 += string(word)
 							}
 							if isNum(string(word)) {
+								for i < len(a)-1 {
+									if !isNum(string(word)) {
+										fmt.Println("Please make number only number in instance")
+										return
+									}
+									m += string(word)
+								}
 								x, _ = strconv.Atoi(string(word))
 							}
 						}

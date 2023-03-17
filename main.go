@@ -70,24 +70,24 @@ func main() {
 					n = i
 					a := tab[n]
 					m := ""
-					for i, word := range a {
+					for i := 0; i < len(a)-1; i++ {
 						if i > 0 && i < len(a)-1 {
-							if !isNum(string(word)) && word != ',' && word != ' ' && word != ';' && word != '!' && word != '?' && word != '\'' {
-								str1 += string(word)
+							if !isNum(string(a[i])) && a[i] != ',' && a[i] != ' ' && a[i] != ';' && a[i] != '!' && a[i] != '?' && a[i] != '\'' {
+								str1 += string(a[i])
 							}
-							if isNum(string(word)) {
-								m = string(word)
+							if isNum(string(a[i])) {
 								for i < len(a)-1 {
-									if !isNum(string(word)) {
+									if !isNum(string(a[i])) {
 										fmt.Println("Please make number only number in instance")
 										return
 									}
-									m += string(word)
+									m += string(a[i])
 									i++
 								}
 								x, _ = strconv.Atoi(m)
 								if x == 0 {
 									fmt.Println("Please enter a number superior than 0 in instances")
+									return
 								}
 							}
 						}
@@ -155,7 +155,7 @@ func main() {
 				}
 			}
 			for i, word := range tab {
-				if len(tab[i]) >= 4 && string(tab[i][:5]) != "(cap" && string(tab[i][:5]) != "(low" && string(tab[i][:5]) != "(hex" && string(tab[i][:5]) != "(bin" && string(tab[i][:4]) != "(up" {
+				if len(tab[i]) >= 5 && (string(tab[i][:4]) != "(cap" && string(tab[i][:4]) != "(low" && string(tab[i][:4]) != "(hex" && string(tab[i][:4]) != "(bin" && string(tab[i][:3]) != "(up") {
 					tab1 = append(tab1, word)
 				}
 			}

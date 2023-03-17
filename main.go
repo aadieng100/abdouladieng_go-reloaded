@@ -155,7 +155,7 @@ func main() {
 				}
 			}
 			for i, word := range tab {
-				if len(tab[i]) >= 4 && (string(tab[i][:4]) == "(cap" || string(tab[i][:4]) == "(low" || string(tab[i][:4]) == "(hex" || string(tab[i][:4]) == "(bin" || string(tab[i][:3]) == "(up") {
+				if (len(tab[i]) >= 4 && len(tab[i]) <= 9) && (string(tab[i][:4]) == "(cap" || string(tab[i][:4]) == "(low" || string(tab[i][:4]) == "(hex" || string(tab[i][:4]) == "(bin" || string(tab[i][:3]) == "(up") {
 					tab[i] = ""
 				} else {
 					tab1 = append(tab1, word)

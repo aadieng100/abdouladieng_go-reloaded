@@ -71,20 +71,26 @@ func main() {
 					m := ""
 					for i, word := range a {
 						if i > 0 && i < len(a)-1 {
-							if !isNum(string(word)) && word != ',' && word != ' ' {
+							if !isNum(string(word)) && word != ',' && word != ' ' && word != ';' && word != '!' && word != '?' && word != '\'' {
 								str1 += string(word)
 							}
 							if isNum(string(word)) {
+								m = string(word)
 								for i < len(a)-1 {
 									if !isNum(string(word)) {
 										fmt.Println("Please make number only number in instance")
 										return
 									}
 									m += string(word)
+									i++
 								}
-								x, _ = strconv.Atoi(string(word))
+								x, _ = strconv.Atoi(m)
 							}
 						}
+					}
+					if len(tab[i]) > 5 && (string(tab[i][:4]) == "(bin" || string(tab[i][:4]) == "(hex") {
+						fmt.Println("Only (up), (low), (cap) can take <number>")
+						return
 					}
 					if n >= x {
 						if str1 == "up" {
@@ -144,7 +150,7 @@ func main() {
 				}
 			}
 			for i, word := range tab {
-				if string(tab[i][0]) != "(" {
+				if len(tab[i]) >= 4 && string(tab[i][:5]) != "(cap" && string(tab[i][:5]) != "(low" && string(tab[i][:5]) != "(hex" && string(tab[i][:5]) != "(bin" && string(tab[i][:4]) != "(up" {
 					tab1 = append(tab1, word)
 				}
 			}

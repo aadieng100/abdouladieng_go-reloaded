@@ -43,6 +43,7 @@ func main() {
 					tab = append(tab, str)
 					str = ""
 				}
+				// Je met dans le tableau comme suit [..., "(cap, 10)", "'I am xander'", ...]
 				if string(content[i]) == "(" {
 					for string(content[i]) != ")" {
 						str += string(content[i])
@@ -85,6 +86,9 @@ func main() {
 									i++
 								}
 								x, _ = strconv.Atoi(m)
+								if x == 0 {
+									fmt.Println("Please enter a number superior than 0 in instances")
+								}
 							}
 						}
 					}
@@ -92,6 +96,7 @@ func main() {
 						fmt.Println("Only (up), (low), (cap) can take <number>")
 						return
 					}
+					// Gestion instances
 					if n >= x {
 						if str1 == "up" {
 							if x != 0 {

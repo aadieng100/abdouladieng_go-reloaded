@@ -68,7 +68,7 @@ func main() {
 				}
 			}
 			for i := 0; i < len(tab); i++ {
-				if string(tab[i][0]) == "(" {
+				if i > 0 && string(tab[i][0]) == "(" {
 					n = i
 					a := tab[n]
 					m := ""
@@ -99,7 +99,7 @@ func main() {
 						return
 					}
 					// Gestion instances
-					if n >= x {
+					if n >= x && tab[n] != tab[0] {
 						if str1 == "up" {
 							if x != 0 {
 								for i := n - 1; i >= n-x; i-- {

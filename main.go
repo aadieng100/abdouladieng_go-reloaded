@@ -54,6 +54,8 @@ func main() {
 						}
 					}
 					str += ")"
+					tab = append(tab, str)
+					str = ""
 				}
 				if string(content[i]) == "'" {
 					for string(content[i]) != "'" {

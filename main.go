@@ -47,6 +47,10 @@ func main() {
 					for string(content[i]) != ")" {
 						str += string(content[i])
 						i++
+						if i == len(tab)-1 && string(content[i]) != ")" {
+							fmt.Println("Parentheses must be closed")
+							return
+						}
 					}
 					str += ")"
 				}

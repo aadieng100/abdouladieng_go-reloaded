@@ -106,7 +106,7 @@ func main() {
 					for _, word := range test {
 						if tab[i] == word {
 							for j := range test {
-								if tab[i+1] == test[j] {
+								if i+1 < len(tab)-1 && tab[i+1] == test[j] {
 									fmt.Println("Two or more instances can't follow each other")
 									return
 								}

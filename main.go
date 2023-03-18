@@ -28,7 +28,7 @@ func main() {
 			test := []string{"(cap)", "(low)", "(bin)", "(hex)", "(up)"}
 			var str string
 			var str1 string
-			b := 0
+			// b := 0
 			// n est l'index de l'instance
 			n := 0
 			// x est le nombre de mot a modifié
@@ -247,31 +247,46 @@ func main() {
 			tab1 = nil
 			tab1 = tmp
 			tmp = nil
+			pair := 0
 			for i := 0; i < len(tab1); i++ {
-				if string(tab1[i]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
-					tab1[i+1] = tab1[i] + tab1[i+1]
-					b = i
-					tab1[i] = ""
+				if string(tab1[i]) == "'" {
+					pair++
+					if i+1 != len(tab1)-1 {
+						tab1[i+1] = tab1[i] + tab1[i+1]
+						tab1[i] = ""
+					}
+					if pair == 1 && string(tab1[i][0]) == "'" {
+						tab1[i-1] = tab1[i-1] + tab1[i]
+						tab1[i] = ""
+					}
 				}
+				pair = 0
 			}
-			for i := 0; i < len(tab1); i++ {
-				if i > b+1 && string(tab1[i][0]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
-					tab1[i-1] = tab1[i-1] + tab1[i]
-					tab1[i] = ""
-				}
-			}
-			for i := 0; i < len(tab1); i++ {
-				if i > 0 && i == len(tab1)-1 && string(tab1[i][0]) == "'" {
-					tab1[i-1] = tab1[i-1] + tab1[i]
-					tab1[i] = ""
-				}
-			}
-			for i := 0; i < len(tab1); i++ {
-				if tab[i] == "'" && i+1 == len(tab1)-1 {
-					tab1[i+1] = tab1[i] + tab1[i+1]
-					tab1[i] = ""
-				}
-			}
+			// for i := 0; i < len(tab1); i++ {
+			// 	if string(tab1[i]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
+			// 		tab1[i+1] = tab1[i] + tab1[i+1]
+			// 		b = i
+			// 		tab1[i] = ""
+			// 	}
+			// }
+			// for i := 0; i < len(tab1); i++ {
+			// 	if i > b+1 && string(tab1[i][0]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
+			// 		tab1[i-1] = tab1[i-1] + tab1[i]
+			// 		tab1[i] = ""
+			// 	}
+			// }
+			// for i := 0; i < len(tab1); i++ {
+			// 	if i > 0 && i == len(tab1)-1 && string(tab1[i]) == "'" {
+			// 		tab1[i-1] = tab1[i-1] + tab1[i]
+			// 		tab1[i] = ""
+			// 	}
+			// }
+			// for i := 0; i < len(tab1); i++ {
+			// 	if tab[i] == "'" && i+1 == len(tab1)-1 {
+			// 		tab1[i+1] = tab1[i] + tab1[i+1]
+			// 		tab1[i] = ""
+			// 	}
+			// }
 			for i := 0; i < len(tab1); i++ {
 				if tab1[i] != "" {
 					tmp = append(tmp, tab1[i])

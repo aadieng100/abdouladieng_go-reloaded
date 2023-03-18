@@ -25,6 +25,7 @@ func main() {
 			var tab []string
 			var tab1 []string
 			var tmp []string
+			test := []string{"(cap)", "(low)", "(bin)", "(hex)", "(up)"}
 			var str string
 			var str1 string
 			// n est l'index de l'instance
@@ -94,9 +95,23 @@ func main() {
 							}
 						}
 					}
+					if a[len(a)-(len(m)+2)] == '-' {
+						fmt.Println("Number in instance can't be negative")
+						return
+					}
 					if len(tab[i]) > 5 && (string(tab[i][:4]) == "(bin" || string(tab[i][:4]) == "(hex") {
 						fmt.Println("Only (up), (low), (cap) can take <number>")
 						return
+					}
+					for _, word := range test {
+						if tab[i] == word {
+							for j := range test {
+								if tab[i+1] == test[j] {
+									fmt.Println("Two or more instances can't follow each other")
+									return
+								}
+							}
+						}
 					}
 					// Gestion instances
 					if n >= x && tab[n] != tab[0] {
@@ -104,11 +119,13 @@ func main() {
 							if x != 0 {
 								for i := n - 1; i >= n-x; i-- {
 									tab[i] = strings.ToUpper(tab[i])
+									tab[n] = ""
 									str1 = ""
 								}
 							} else {
 								tab[n-1] = strings.ToUpper(tab[n-1])
 								str1 = ""
+								tab[n] = ""
 							}
 							x = 0
 						} else if str1 == "low" {
@@ -116,10 +133,12 @@ func main() {
 								for i := n - 1; i >= n-x; i-- {
 									tab[i] = strings.ToLower(tab[i])
 									str1 = ""
+									tab[n] = ""
 								}
 							} else {
 								tab[n-1] = strings.ToLower(tab[n-1])
 								str1 = ""
+								tab[n] = ""
 							}
 							x = 0
 						} else if str1 == "cap" {
@@ -127,10 +146,12 @@ func main() {
 								for i := n - 1; i >= n-x; i-- {
 									tab[i] = strings.Title(tab[i])
 									str1 = ""
+									tab[n] = ""
 								}
 							} else {
 								tab[n-1] = strings.Title(tab[n-1])
 								str1 = ""
+								tab[n] = ""
 							}
 							x = 0
 						} else if str1 == "hex" {
@@ -141,6 +162,7 @@ func main() {
 							}
 							tab[n-1] = strconv.Itoa(int(dec))
 							str1 = ""
+							tab[n] = ""
 						} else if str1 == "bin" {
 							num := tab[n-1]
 							dec, err := strconv.ParseInt(num, 2, 64)
@@ -149,7 +171,16 @@ func main() {
 							}
 							tab[n-1] = strconv.Itoa(int(dec))
 							str1 = ""
+							tab[n] = ""
 						}
+						for i := 0; i < len(tab); i++ {
+							if tab[i] != "" {
+								tmp = append(tmp, tab[i])
+							}
+						}
+						tab = nil
+						tab = tmp
+						tmp = nil
 					} else {
 						fmt.Println("Number of words to modify is superior than number of word")
 						return

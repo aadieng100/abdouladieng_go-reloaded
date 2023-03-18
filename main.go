@@ -28,6 +28,7 @@ func main() {
 			test := []string{"(cap)", "(low)", "(bin)", "(hex)", "(up)"}
 			var str string
 			var str1 string
+			b := 0
 			// n est l'index de l'instance
 			n := 0
 			// x est le nombre de mot a modifié
@@ -49,7 +50,7 @@ func main() {
 					for string(content[i]) != ")" {
 						str += string(content[i])
 						i++
-						if i == len(tab)-1 && string(content[i]) != ")" {
+						if i == len(content)-1 && string(content[i]) != ")" {
 							fmt.Println("Parentheses must be closed")
 							return
 						}
@@ -110,6 +111,10 @@ func main() {
 									fmt.Println("Two or more instances can't follow each other")
 									return
 								}
+								if i > 0 && tab[i-1] == test[j] {
+									fmt.Println("Two or more instances can't follow each other")
+									return
+								}
 							}
 						}
 					}
@@ -158,7 +163,8 @@ func main() {
 							num := tab[n-1]
 							dec, err := strconv.ParseInt(num, 16, 64)
 							if err != nil {
-								panic(err)
+								fmt.Println("The caractere cannot be convert to decimal")
+								return
 							}
 							tab[n-1] = strconv.Itoa(int(dec))
 							str1 = ""
@@ -167,7 +173,8 @@ func main() {
 							num := tab[n-1]
 							dec, err := strconv.ParseInt(num, 2, 64)
 							if err != nil {
-								panic(err)
+								fmt.Println("The caractere cannot be convert to decimal")
+								return
 							}
 							tab[n-1] = strconv.Itoa(int(dec))
 							str1 = ""
@@ -188,7 +195,11 @@ func main() {
 				}
 			}
 			for i, word := range tab {
-				if (len(tab[i]) >= 4 && len(tab[i]) <= 9) && (string(tab[i][:4]) == "(cap" || string(tab[i][:4]) == "(low" || string(tab[i][:4]) == "(hex" || string(tab[i][:4]) == "(bin" || string(tab[i][:3]) == "(up") {
+				if (len(tab[i]) > 4 && len(tab[i]) <= 9) && (string(tab[i][:5]) == "(cap)" || string(tab[i][:5]) == "(low)" || string(tab[i][:5]) == "(hex)" || string(tab[i][:5]) == "(bin)") {
+					tab[i] = ""
+				} else if (len(tab[i]) > 4 && len(tab[i]) <= 9) && (string(tab[i][:5]) == "(cap," || string(tab[i][:5]) == "(low," || string(tab[i][:3]) == "(up") {
+					tab[i] = ""
+				} else if len(tab[i]) >= 4 && (string(tab[i][:4]) == "(up)" || string(tab[i][:4]) == "(up,") {
 					tab[i] = ""
 				} else {
 					tab1 = append(tab1, word)
@@ -217,8 +228,10 @@ func main() {
 						tab1[i-1] = tab1[i-1] + string(tab1[i][0])
 						tab1[i] = tab1[i][1:]
 					} else {
-						tab1[i-1] = tab1[i-1] + string(tab1[i])
-						tab1 = tab1[:len(tab1)-1]
+						if i > 0 {
+							tab1[i-1] = tab1[i-1] + string(tab1[i])
+							tab1 = tab1[:len(tab1)-1]
+						}
 					}
 				}
 			}
@@ -237,15 +250,30 @@ func main() {
 			for i := 0; i < len(tab1); i++ {
 				if string(tab1[i]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
 					tab1[i+1] = tab1[i] + tab1[i+1]
+					b = i
+					tab1[i] = ""
 				}
 			}
 			for i := 0; i < len(tab1); i++ {
-				if i == len(tab1)-1 && tab1[i] == "'" {
+				if i > b+1 && string(tab1[i][0]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
 					tab1[i-1] = tab1[i-1] + tab1[i]
+					tab1[i] = ""
 				}
 			}
 			for i := 0; i < len(tab1); i++ {
-				if tab1[i] != "'" {
+				if i > 0 && i == len(tab1)-1 && string(tab1[i][0]) == "'" {
+					tab1[i-1] = tab1[i-1] + tab1[i]
+					tab1[i] = ""
+				}
+			}
+			for i := 0; i < len(tab1); i++ {
+				if tab[i] == "'" && i+1 == len(tab1)-1 {
+					tab1[i+1] = tab1[i] + tab1[i+1]
+					tab1[i] = ""
+				}
+			}
+			for i := 0; i < len(tab1); i++ {
+				if tab1[i] != "" {
 					tmp = append(tmp, tab1[i])
 				}
 			}

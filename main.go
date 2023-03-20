@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io/ioutil"
 	"log"
 	"os"
 	"strconv"
@@ -328,7 +329,6 @@ func Result(out string, tab1 []string) {
 	}
 }
 
-
 func main() {
 	args := os.Args[1:]
 	if len(args) == 2 {
@@ -340,28 +340,28 @@ func main() {
 		} else {
 			// Recuperation du texte dans le premier fichier texte
 			file, _ := ioutil.ReadFile(inp)
-	content :=  string(file)
-	// Placement de tout les mots separer par un espace dans le tableau
-	var tab []string
-	var tab1 []string
-	// Mettre les mots dans le tableau
-	tab = Spliter(content)
-	// Gestion instance
-	tab = Instance(tab)
-	// Suppression Instance
-	tab1 = DelInstance(tab)
-	// Gestion Ponctuation
-	tab1 = Ponct(tab1)
-	// Gestion "'"
-	tab1 = Griffe(tab1)
-	// Gestion Voyelles
-	tab1 = Vowel(tab1)
-	// Gestion Resultat
-	Result(out, tab1)
+			content := string(file)
+			// Placement de tout les mots separer par un espace dans le tableau
+			var tab []string
+			var tab1 []string
+			// Mettre les mots dans le tableau
+			tab = Spliter(content)
+			// Gestion instance
+			tab = Instance(tab)
+			// Suppression Instance
+			tab1 = DelInstance(tab)
+			// Gestion Ponctuation
+			tab1 = Ponct(tab1)
+			// Gestion "'"
+			tab1 = Griffe(tab1)
+			// Gestion Voyelles
+			tab1 = Vowel(tab1)
+			// Gestion Resultat
+			Result(out, tab1)
+		}
 	} else {
 		fmt.Println("Please add two text files")
 	}
-}
 }
 
 func isNum(s string) bool {

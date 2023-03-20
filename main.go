@@ -344,7 +344,6 @@ func main() {
 			// Placement de tout les mots separer par un espace dans le tableau
 			var tab []string
 			var tab1 []string
-			// Mettre les mots dans le tableau
 			tab = Spliter(content)
 			// Gestion instance
 			tab = Instance(tab)

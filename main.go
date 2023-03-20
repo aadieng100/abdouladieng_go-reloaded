@@ -2,34 +2,15 @@ package main
 
 import (
 	"fmt"
+	"log"
+	"os"
 	"strconv"
 	"strings"
 )
 
-func main() {
-	// args := os.Args[1:]
-	// if len(args) == 2 {
-	// 	inp := args[0]
-	// 	out := args[1]
-	// 	if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-	// 		fmt.Println("Please add two text files")
-	// 		return
-	// 	} else {
-	// 		// Recuperation du texte dans le premier fichier texte
-	// 		file, _ := ioutil.ReadFile(inp)
-	content := "' jj ' k' k, ' " // string(file)
-	// Placement de tout les mots separer par un espace dans le tableau
-	var tab []string
-	var tab1 []string
-	var tmp []string
-	test := []string{"(cap)", "(low)", "(bin)", "(hex)", "(up)"}
+func Spliter(content string) []string {
 	var str string
-	var str1 string
-	// b := 0
-	// n est l'index de l'instance
-	n := 0
-	// x est le nombre de mot a modifié
-	x := 0
+	var tab []string
 	for i := 0; i < len(content); i++ {
 		for string(content[i]) != " " && string(content[i]) != "(" {
 			str += string(content[i])
@@ -48,8 +29,8 @@ func main() {
 				str += string(content[i])
 				i++
 				if i == len(content)-1 && string(content[i]) != ")" {
-					fmt.Println("Parentheses must be closed")
-					return
+					fmt.Println("Parentheses must be closed.")
+					os.Exit(0)
 				}
 			}
 			str += ")"
@@ -66,6 +47,18 @@ func main() {
 			tab = append(tab, str)
 		}
 	}
+	return tab
+}
+
+func Instance(tab []string) []string {
+	// test := []string{"(cap)", "(low)", "(bin)", "(hex)", "(up)"}
+	var str1 string
+	var tmp []string
+	// b := 0
+	// n est l'index de l'instance
+	n := 0
+	// x est le nombre de mot a modifié
+	x := 0
 	for i := 0; i < len(tab); i++ {
 		if i > 0 && string(tab[i][0]) == "(" {
 			n = i
@@ -79,42 +72,42 @@ func main() {
 					if isNum(string(a[i])) {
 						for i < len(a)-1 {
 							if !isNum(string(a[i])) {
-								fmt.Println("Please make number only number in instance")
-								return
+								fmt.Println("Please make number only number in instance.")
+								os.Exit(0)
 							}
 							m += string(a[i])
 							i++
 						}
 						x, _ = strconv.Atoi(m)
 						if x == 0 {
-							fmt.Println("Please enter a number superior than 0 in instances")
-							return
+							fmt.Println("Please enter a number superior than 0 in instances.")
+							os.Exit(0)
 						}
 					}
 				}
 			}
 			if a[len(a)-(len(m)+2)] == '-' {
-				fmt.Println("Number in instance can't be negative")
-				return
+				fmt.Println("Number in instance can't be negative.")
+				os.Exit(0)
 			}
 			if len(tab[i]) > 5 && (string(tab[i][:4]) == "(bin" || string(tab[i][:4]) == "(hex") {
-				fmt.Println("Only (up), (low), (cap) can take <number>")
-				return
+				fmt.Println("Only (up), (low), (cap) can take <number>.")
+				os.Exit(0)
 			}
-			for _, word := range test {
-				if tab[i] == word {
-					for j := range test {
-						if i+1 < len(tab)-1 && tab[i+1] == test[j] {
-							fmt.Println("Two or more instances can't follow each other")
-							return
-						}
-						if i > 0 && tab[i-1] == test[j] {
-							fmt.Println("Two or more instances can't follow each other")
-							return
-						}
-					}
-				}
-			}
+			// for _, word := range test {
+			// 	if tab[i] == word {
+			// 		for j := range test {
+			// 			if i+1 < len(tab) && tab[i+1] == test[j] {
+			// 				fmt.Println("Two or more instances can't follow each other.")
+			// 				os.Exit(0)
+			// 			}
+			// 			if i > 0 && tab[i-1] == test[j] {
+			// 				fmt.Println("Two or more instances can't follow each other.")
+			// 				os.Exit(0)
+			// 			}
+			// 		}
+			// 	}
+			// }
 			// Gestion instances
 			if n >= x && tab[n] != tab[0] {
 				if str1 == "up" {
@@ -160,8 +153,8 @@ func main() {
 					num := tab[n-1]
 					dec, err := strconv.ParseInt(num, 16, 64)
 					if err != nil {
-						fmt.Println("The caractere cannot be convert to decimal")
-						return
+						fmt.Println("The caractere cannot be convert to decimal.")
+						os.Exit(0)
 					}
 					tab[n-1] = strconv.Itoa(int(dec))
 					str1 = ""
@@ -170,8 +163,8 @@ func main() {
 					num := tab[n-1]
 					dec, err := strconv.ParseInt(num, 2, 64)
 					if err != nil {
-						fmt.Println("The caractere cannot be convert to decimal")
-						return
+						fmt.Println("The caractere cannot be convert to decimal.")
+						os.Exit(0)
 					}
 					tab[n-1] = strconv.Itoa(int(dec))
 					str1 = ""
@@ -185,12 +178,18 @@ func main() {
 				tab = nil
 				tab = tmp
 				tmp = nil
+				i -= 1
 			} else {
-				fmt.Println("Number of words to modify is superior than number of word")
-				return
+				fmt.Println("Number of words to modify is superior than number of word.")
+				os.Exit(0)
 			}
 		}
 	}
+	return tab
+}
+
+func DelInstance(tab []string) []string {
+	var tab1 []string
 	for i, word := range tab {
 		if (len(tab[i]) > 4 && len(tab[i]) <= 9) && (string(tab[i][:5]) == "(cap)" || string(tab[i][:5]) == "(low)" || string(tab[i][:5]) == "(hex)" || string(tab[i][:5]) == "(bin)") {
 			tab[i] = ""
@@ -202,6 +201,11 @@ func main() {
 			tab1 = append(tab1, word)
 		}
 	}
+	return tab1
+}
+
+func Ponct(tab1 []string) []string {
+	var tmp []string
 	for i := 0; i < len(tab1); i++ {
 		if tab1[i] == "," || tab1[i] == "." || tab1[i] == "!" || tab1[i] == "?" || tab1[i] == ":" || tab1[i] == ";" {
 			tab1[i-1] = tab1[i-1] + tab1[i]
@@ -244,62 +248,49 @@ func main() {
 	tab1 = nil
 	tab1 = tmp
 	tmp = nil
+	return tab1
+}
+
+func Griffe(tab1 []string) []string {
+	var tmp []string
 	pair := 0
 	for i := 0; i < len(tab1); i++ {
-		if string(tab1[i]) == "'" {
-			if i+1 <= len(tab1)-1 {
-				tab1[i+1] = tab1[i] + tab1[i+1]
-				tab1[i] = ""
-				if i+2 <= len(tab1)-1 {
-					i += 2
+		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
+			tab1[i+1] = tab1[i] + tab1[i+1]
+			tab1[i] = ""
+			pair++
+		}
+		if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 0 {
+			str2 := ""
+			for j := range tab1[i] {
+				if string(tab1[i][j]) != "'" {
+					str2 += string(tab1[i][j])
 				}
-				pair++
 			}
-			if pair == 1 && len(tab1[i]) > 0 && string(tab1[i][0]) == "'" {
+			if i+1 < len(tab1) {
+				tab1[i] = str2
+				tab1[i+1] = "'" + tab1[i+1]
+			}
+			if i+2 < len(tab1) {
+				i += 2
+			}
+			pair++
+		}
+		if i-1 > 0 && string(tab1[i-1]) != "" {
+			if string(tab1[i]) == "'" && pair == 1 && i-1 >= 0 {
 				tab1[i-1] = tab1[i-1] + tab1[i]
 				tab1[i] = ""
-				i++
 				pair = 0
 			}
-			if pair == 1 && string(tab1[i]) == "'" {
+		}
+		if i-1 > 0 && string(tab1[i-1]) != "" {
+			if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 {
 				tab1[i-1] = tab1[i-1] + tab1[i]
 				tab1[i] = ""
-				i++
-				pair = 0
-			}
-			if pair == 1 && string(tab1[i]) == "'" {
-				tab1[i-1] = tab1[i-1] + tab1[i]
-				tab1[i] = ""
-				i++
 				pair = 0
 			}
 		}
 	}
-	// for i := 0; i < len(tab1); i++ {
-	// 	if string(tab1[i]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
-	// 		tab1[i+1] = tab1[i] + tab1[i+1]
-	// 		b = i
-	// 		tab1[i] = ""
-	// 	}
-	// }
-	// for i := 0; i < len(tab1); i++ {
-	// 	if i > b+1 && string(tab1[i][0]) == "'" && i != len(tab1)-1 && i+1 != len(tab1)-1 {
-	// 		tab1[i-1] = tab1[i-1] + tab1[i]
-	// 		tab1[i] = ""
-	// 	}
-	// }
-	// for i := 0; i < len(tab1); i++ {
-	// 	if i > 0 && i == len(tab1)-1 && string(tab1[i]) == "'" {
-	// 		tab1[i-1] = tab1[i-1] + tab1[i]
-	// 		tab1[i] = ""
-	// 	}
-	// }
-	// for i := 0; i < len(tab1); i++ {
-	// 	if tab[i] == "'" && i+1 == len(tab1)-1 {
-	// 		tab1[i+1] = tab1[i] + tab1[i+1]
-	// 		tab1[i] = ""
-	// 	}
-	// }
 	for i := 0; i < len(tab1); i++ {
 		if tab1[i] != "" {
 			tmp = append(tmp, tab1[i])
@@ -307,6 +298,10 @@ func main() {
 	}
 	tab1 = nil
 	tab1 = tmp
+	return tab1
+}
+
+func Vowel(tab1 []string) []string {
 	for i := 0; i < len(tab1); i++ {
 		if tab1[i] == "a" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
 			tab1[i] = "an"
@@ -315,23 +310,58 @@ func main() {
 			tab1[i] = "An"
 		}
 	}
-	// 		result := strings.Join(tab1, " ") + "\n"
-	// 		f, err := os.Create(out)
-	// 		if err != nil {
-	// 			log.Fatal(err)
-	// 		}
+	return tab1
+}
 
-	// 		defer f.Close()
-	// 		_, err2 := f.WriteString(result)
+func Result(out string, tab1 []string) {
+	result := strings.Join(tab1, " ") + "\n"
+	f, err := os.Create(out)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	// 		if err2 != nil {
-	// 			log.Fatal(err2)
-	// 		}
-	// 	}
+	defer f.Close()
+	_, err2 := f.WriteString(result)
 
-	// } else {
-	// 	fmt.Println("Please add two text files")
-	// }
+	if err2 != nil {
+		log.Fatal(err2)
+	}
+}
+
+
+func main() {
+	args := os.Args[1:]
+	if len(args) == 2 {
+		inp := args[0]
+		out := args[1]
+		if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+			fmt.Println("Please add two text files")
+			return
+		} else {
+			// Recuperation du texte dans le premier fichier texte
+			file, _ := ioutil.ReadFile(inp)
+	content :=  string(file)
+	// Placement de tout les mots separer par un espace dans le tableau
+	var tab []string
+	var tab1 []string
+	// Mettre les mots dans le tableau
+	tab = Spliter(content)
+	// Gestion instance
+	tab = Instance(tab)
+	// Suppression Instance
+	tab1 = DelInstance(tab)
+	// Gestion Ponctuation
+	tab1 = Ponct(tab1)
+	// Gestion "'"
+	tab1 = Griffe(tab1)
+	// Gestion Voyelles
+	tab1 = Vowel(tab1)
+	// Gestion Resultat
+	Result(out, tab1)
+	} else {
+		fmt.Println("Please add two text files")
+	}
+}
 }
 
 func isNum(s string) bool {

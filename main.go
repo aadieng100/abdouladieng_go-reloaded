@@ -285,7 +285,7 @@ func Griffe(tab1 []string) []string {
 			}
 		}
 		if i-1 > 0 && string(tab1[i-1]) != "" {
-			if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 {
+			if len(tab1[i]) == 2 && string(tab1[i][0]) == "'" && pair == 1 {
 				tab1[i-1] = tab1[i-1] + tab1[i]
 				tab1[i] = ""
 				pair = 0

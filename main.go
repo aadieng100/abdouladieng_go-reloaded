@@ -13,7 +13,7 @@ func Spliter(content string) []string {
 	var str string
 	var tab []string
 	for i := 0; i < len(content); i++ {
-		for string(content[i]) != " " && string(content[i]) != "(" {
+		for string(content[i]) != " " && string(content[i]) != "(" && string(content[i]) != "," && string(content[i]) != "." && string(content[i]) != "!" && string(content[i]) != "?" && string(content[i]) != ":" && string(content[i]) != ";" {
 			str += string(content[i])
 			if i+1 == len(content) {
 				break
@@ -23,6 +23,9 @@ func Spliter(content string) []string {
 		if str != "" {
 			tab = append(tab, str)
 			str = ""
+		}
+		if string(content[i]) == "," || string(content[i]) == "." || string(content[i]) == "!" || string(content[i]) == "?" || string(content[i]) == ":" || string(content[i]) == ";" {
+			tab = append(tab, string(content[i]))
 		}
 		// Je met dans le tableau comme suit [..., "(cap, 10)", "'I am xander'", ...]
 		if string(content[i]) == "(" {
@@ -302,6 +305,9 @@ func Vowel(tab1 []string) []string {
 		}
 		if tab1[i] == "A" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
 			tab1[i] = "An"
+		}
+		if tab1[i] == "A" && (string(tab1[i+1][0]) == "A" || string(tab1[i+1][0]) == "E" || string(tab1[i+1][0]) == "I" || string(tab1[i+1][0]) == "O" || string(tab1[i+1][0]) == "U" || string(tab1[i+1][0]) == "H") {
+			tab1[i] = "AN"
 		}
 	}
 	return tab1

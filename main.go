@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
 	"log"
 	"os"
 	"strconv"
@@ -256,6 +255,9 @@ func Griffe(tab1 []string) []string {
 	var tmp []string
 	pair := 0
 	for i := 0; i < len(tab1); i++ {
+		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
+			pair = 1
+		}
 		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
 			tab1[i+1] = tab1[i] + tab1[i+1]
 			tab1[i] = ""
@@ -277,7 +279,7 @@ func Griffe(tab1 []string) []string {
 			}
 			pair++
 		}
-		if i-1 > 0 && string(tab1[i-1]) != "" {
+		if i > 0 && string(tab1[i-1]) != "" {
 			if string(tab1[i]) == "'" && pair == 1 && i-1 >= 0 {
 				tab1[i-1] = tab1[i-1] + tab1[i]
 				tab1[i] = ""
@@ -330,37 +332,37 @@ func Result(out string, tab1 []string) {
 }
 
 func main() {
-	args := os.Args[1:]
-	if len(args) == 2 {
-		inp := args[0]
-		out := args[1]
-		if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-			fmt.Println("Please add two text files")
-			return
-		} else {
-			// Recuperation du texte dans le premier fichier texte
-			file, _ := ioutil.ReadFile(inp)
-			content := string(file)
-			// Placement de tout les mots separer par un espace dans le tableau
-			var tab []string
-			var tab1 []string
-			tab = Spliter(content)
-			// Gestion instance
-			tab = Instance(tab)
-			// Suppression Instance
-			tab1 = DelInstance(tab)
-			// Gestion Ponctuation
-			tab1 = Ponct(tab1)
-			// Gestion "'"
-			tab1 = Griffe(tab1)
-			// Gestion Voyelles
-			tab1 = Vowel(tab1)
-			// Gestion Resultat
-			Result(out, tab1)
-		}
-	} else {
-		fmt.Println("Please add two text files")
-	}
+	// args := os.Args[1:]
+	// if len(args) == 2 {
+	// 	inp := args[0]
+	// 	out := args[1]
+	// 	if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+	// 		fmt.Println("Please add two text files")
+	// 		return
+	// 	} else {
+	// 		// Recuperation du texte dans le premier fichier texte
+	// 		file, _ := ioutil.ReadFile(inp)
+	content := "'momo ' 'momo '" //string(file)
+	// Placement de tout les mots separer par un espace dans le tableau
+	var tab []string
+	var tab1 []string
+	tab = Spliter(content)
+	// Gestion instance
+	tab = Instance(tab)
+	// Suppression Instance
+	tab1 = DelInstance(tab)
+	// Gestion Ponctuation
+	tab1 = Ponct(tab1)
+	// Gestion "'"
+	tab1 = Griffe(tab1)
+	// Gestion Voyelles
+	tab1 = Vowel(tab1)
+	// Gestion Resultat
+	//Result(out, tab1)
+	// 	}
+	// } else {
+	// 	fmt.Println("Please add two text files")
+	// }
 }
 
 func isNum(s string) bool {

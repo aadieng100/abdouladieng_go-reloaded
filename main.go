@@ -169,6 +169,10 @@ func Instance(tab []string) []string {
 				tab = tmp
 				tmp = nil
 				i -= 1
+				if len(str1) > 3 {
+					fmt.Println("Please make only number with instance.")
+					os.Exit(0)
+				}
 			} else {
 				fmt.Println("Number of words to modify is superior than number of word.")
 				os.Exit(0)
@@ -340,7 +344,7 @@ func main() {
 			fmt.Println("Please add two text files")
 			return
 		} else {
-			// Recuperation du texte dans le premier fichier texte
+			//Recuperation du texte dans le premier fichier texte
 			file, _ := ioutil.ReadFile(inp)
 			content := string(file)
 			// Placement de tout les mots separer par un espace dans le tableau

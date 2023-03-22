@@ -30,12 +30,12 @@ func Spliter(content string) []string {
 		// Je met dans le tableau comme suit [..., "(cap, 10)", "'I am xander'", ...]
 		if string(content[i]) == "(" {
 			for string(content[i]) != ")" {
-				str += string(content[i])
-				i++
 				if i == len(content)-1 && string(content[i]) != ")" {
 					fmt.Println("Parentheses must be closed.")
 					os.Exit(0)
 				}
+				str += string(content[i])
+				i++
 			}
 			str += ")"
 			tab = append(tab, str)

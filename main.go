@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
 	"log"
 	"os"
 	"strconv"
@@ -88,6 +87,9 @@ func Instance(tab []string) []string {
 							os.Exit(0)
 						}
 					}
+					if i == len(a)-2 && (str1 != "up" && str1 != "cap" && str1 != "low" && str1 != "bin" && str1 != "hex") {
+						str1 = ""
+					}
 				}
 			}
 			if a[len(a)-(len(m)+2)] == '-' {
@@ -113,6 +115,7 @@ func Instance(tab []string) []string {
 						tab[n] = ""
 					}
 					x = 0
+					i -= 1
 				} else if str1 == "low" {
 					if x != 0 {
 						for i := n - 1; i >= n-x; i-- {
@@ -126,6 +129,7 @@ func Instance(tab []string) []string {
 						tab[n] = ""
 					}
 					x = 0
+					i -= 1
 				} else if str1 == "cap" {
 					if x != 0 {
 						for i := n - 1; i >= n-x; i-- {
@@ -139,6 +143,7 @@ func Instance(tab []string) []string {
 						tab[n] = ""
 					}
 					x = 0
+					i -= 1
 				} else if str1 == "hex" {
 					num := tab[n-1]
 					dec, err := strconv.ParseInt(num, 16, 64)
@@ -149,6 +154,7 @@ func Instance(tab []string) []string {
 					tab[n-1] = strconv.Itoa(int(dec))
 					str1 = ""
 					tab[n] = ""
+					i -= 1
 				} else if str1 == "bin" {
 					num := tab[n-1]
 					dec, err := strconv.ParseInt(num, 2, 64)
@@ -159,6 +165,7 @@ func Instance(tab []string) []string {
 					tab[n-1] = strconv.Itoa(int(dec))
 					str1 = ""
 					tab[n] = ""
+					i -= 1
 				}
 				for i := 0; i < len(tab); i++ {
 					if tab[i] != "" {
@@ -168,11 +175,6 @@ func Instance(tab []string) []string {
 				tab = nil
 				tab = tmp
 				tmp = nil
-				i -= 1
-				if len(str1) > 3 {
-					fmt.Println("Please make only number with instance.")
-					os.Exit(0)
-				}
 			} else {
 				fmt.Println("Number of words to modify is superior than number of word.")
 				os.Exit(0)
@@ -336,37 +338,37 @@ func Result(out string, tab1 []string) {
 }
 
 func main() {
-	args := os.Args[1:]
-	if len(args) == 2 {
-		inp := args[0]
-		out := args[1]
-		if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-			fmt.Println("Please add two text files")
-			return
-		} else {
-			//Recuperation du texte dans le premier fichier texte
-			file, _ := ioutil.ReadFile(inp)
-			content := string(file)
-			// Placement de tout les mots separer par un espace dans le tableau
-			var tab []string
-			var tab1 []string
-			tab = Spliter(content)
-			// Gestion instance
-			tab = Instance(tab)
-			// Suppression Instance
-			tab1 = DelInstance(tab)
-			// Gestion Ponctuation
-			tab1 = Ponct(tab1)
-			// Gestion "'"
-			tab1 = Griffe(tab1)
-			// Gestion Voyelles
-			tab1 = Vowel(tab1)
-			// Gestion Resultat
-			Result(out, tab1)
-		}
-	} else {
-		fmt.Println("Please add two text files")
-	}
+	// args := os.Args[1:]
+	// if len(args) == 2 {
+	// 	inp := args[0]
+	// 	out := args[1]
+	// 	if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+	// 		fmt.Println("Please add two text files")
+	// 		return
+	// 	} else {
+	// //Recuperation du texte dans le premier fichier texte
+	// file, _ := ioutil.ReadFile(inp)
+	content := "je vais a la (cap)(low)(up)" // string(file)
+	// Placement de tout les mots separer par un espace dans le tableau
+	var tab []string
+	var tab1 []string
+	tab = Spliter(content)
+	// Gestion instance
+	tab = Instance(tab)
+	// Suppression Instance
+	tab1 = DelInstance(tab)
+	// Gestion Ponctuation
+	tab1 = Ponct(tab1)
+	// Gestion "'"
+	tab1 = Griffe(tab1)
+	// Gestion Voyelles
+	tab1 = Vowel(tab1)
+	// Gestion Resultat
+	// 		Result(out, tab1)
+	// 	}
+	// } else {
+	// 	fmt.Println("Please add two text files")
+	// }
 }
 
 func isNum(s string) bool {

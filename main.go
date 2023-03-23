@@ -204,11 +204,11 @@ func DelInstance(tab []string) []string {
 func Ponct(tab1 []string) []string {
 	var tmp []string
 	for i := 0; i < len(tab1); i++ {
-		if tab1[i] == "," || tab1[i] == "." || tab1[i] == "!" || tab1[i] == "?" || tab1[i] == ":" || tab1[i] == ";" {
+		if i > 0 && (tab1[i] == "," || tab1[i] == "." || tab1[i] == "!" || tab1[i] == "?" || tab1[i] == ":" || tab1[i] == ";") {
 			tab1[i-1] = tab1[i-1] + tab1[i]
 			tab1[i] = ""
 		}
-		if tab1[i] == "!?" {
+		if i > 0 && tab1[i] == "!?" {
 			tab1[i-1] = tab1[i-1] + tab1[i]
 		}
 	}
@@ -252,33 +252,29 @@ func Griffe(tab1 []string) []string {
 	var tmp []string
 	pair := 0
 	for i := 0; i < len(tab1); i++ {
-
 		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
 			pair = 1
+			if len(tab1[i]) > 2 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 1 && string(tab1[i][len(tab1[i])-2]) != "'" {
+				pair = 0
+				continue
+			}
 		}
-		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
-			tab1[i+1] = tab1[i] + tab1[i+1]
-			tab1[i] = ""
-			pair = 1
-		}
-		if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 0 {
-			str2 := ""
-			for j := range tab1[i] {
-				if string(tab1[i][j]) != "'" {
+		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 && i > 0 {
+			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
+				str2 := ""
+				for j := 1; j < len(tab1[i]); j++ {
 					str2 += string(tab1[i][j])
 				}
+				if i > 0 {
+					tab1[i] = str2
+					tab1[i-1] = tab1[i-1] + "'"
+					if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
+						pair = 1
+					} else {
+						pair = 0
+					}
+				}
 			}
-			if i+1 < len(tab1) {
-				tab1[i] = str2
-				tab1[i+1] = "'" + tab1[i+1]
-			}
-			if i+2 < len(tab1) {
-				i += 2
-			}
-			pair = 1
-		}
-		if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" {
-			pair = 0
 		}
 		if i > 0 && string(tab1[i-1]) != "" {
 			if string(tab1[i]) == "'" && pair == 1 && i-1 >= 0 {
@@ -287,6 +283,51 @@ func Griffe(tab1 []string) []string {
 				pair = 0
 			}
 		}
+		for i := 0; i < len(tab1); i++ {
+			if tab1[i] != "" {
+				tmp = append(tmp, tab1[i])
+			}
+		}
+		tab1 = nil
+		tab1 = tmp
+		tmp = nil
+		if i == len(tab1) {
+			break
+		}
+		for i := 0; i < len(tab1); i++ {
+			if tab1[i] != "" {
+				tmp = append(tmp, tab1[i])
+			}
+		}
+		tab1 = nil
+		tab1 = tmp
+		tmp = nil
+		if i == len(tab1) {
+			break
+		}
+		if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" {
+			pair = 0
+		}
+		if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 0 {
+			str2 := ""
+			for j := 0; j < len(tab1[i])-1; j++ {
+				str2 += string(tab1[i][j])
+			}
+			if i+1 < len(tab1) {
+				tab1[i] = str2
+				tab1[i+1] = "'" + tab1[i+1]
+				if string(tab1[i+1][len(tab1[i+1])-1]) != "'" {
+					pair = 1
+				} else {
+					pair = 0
+				}
+			}
+		}
+		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
+			tab1[i+1] = tab1[i] + tab1[i+1]
+			tab1[i] = ""
+			pair = 1
+		}
 		if i-1 > 0 && string(tab1[i-1]) != "" {
 			if len(tab1[i]) == 2 && string(tab1[i][0]) == "'" && pair == 1 {
 				tab1[i-1] = tab1[i-1] + tab1[i]
@@ -294,14 +335,15 @@ func Griffe(tab1 []string) []string {
 				pair = 0
 			}
 		}
-	}
-	for i := 0; i < len(tab1); i++ {
-		if tab1[i] != "" {
-			tmp = append(tmp, tab1[i])
+		for i := 0; i < len(tab1); i++ {
+			if tab1[i] != "" {
+				tmp = append(tmp, tab1[i])
+			}
 		}
+		tab1 = nil
+		tab1 = tmp
+		tmp = nil
 	}
-	tab1 = nil
-	tab1 = tmp
 	return tab1
 }
 

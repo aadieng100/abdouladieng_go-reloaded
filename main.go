@@ -134,11 +134,13 @@ func Instance(tab []string) []string {
 				} else if str1 == "cap" {
 					if x != 0 {
 						for i := n - 1; i >= n-x; i-- {
+							tab[i] = strings.ToLower(tab[i])
 							tab[i] = strings.Title(tab[i])
 							str1 = ""
 							tab[n] = ""
 						}
 					} else {
+						tab[n-1] = strings.ToLower(tab[n-1])
 						tab[n-1] = strings.Title(tab[n-1])
 						str1 = ""
 						tab[n] = ""

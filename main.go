@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
 	"log"
 	"os"
 	"strconv"
@@ -261,6 +260,11 @@ func Griffe(tab1 []string) []string {
 				continue
 			}
 		}
+		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
+			tab1[i+1] = tab1[i] + tab1[i+1]
+			tab1[i] = ""
+			pair = 1
+		}
 		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 && i > 0 {
 			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
 				str2 := ""
@@ -276,6 +280,13 @@ func Griffe(tab1 []string) []string {
 						pair = 0
 					}
 				}
+			}
+		}
+		if i-1 > 0 && string(tab1[i-1]) != "" {
+			if len(tab1[i]) == 2 && string(tab1[i][0]) == "'" && pair == 1 {
+				tab1[i-1] = tab1[i-1] + tab1[i]
+				tab1[i] = ""
+				pair = 0
 			}
 		}
 		if i > 0 && string(tab1[i-1]) != "" {
@@ -325,18 +336,6 @@ func Griffe(tab1 []string) []string {
 				}
 			}
 		}
-		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
-			tab1[i+1] = tab1[i] + tab1[i+1]
-			tab1[i] = ""
-			pair = 1
-		}
-		if i-1 > 0 && string(tab1[i-1]) != "" {
-			if len(tab1[i]) == 2 && string(tab1[i][0]) == "'" && pair == 1 {
-				tab1[i-1] = tab1[i-1] + tab1[i]
-				tab1[i] = ""
-				pair = 0
-			}
-		}
 		for i := 0; i < len(tab1); i++ {
 			if tab1[i] != "" {
 				tmp = append(tmp, tab1[i])
@@ -351,17 +350,19 @@ func Griffe(tab1 []string) []string {
 
 func Vowel(tab1 []string) []string {
 	for i := 0; i < len(tab1); i++ {
-		if tab1[i] == "a" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
-			tab1[i] = "an"
-		}
-		if tab1[i] == "a" && (string(tab1[i+1][0]) == "A" || string(tab1[i+1][0]) == "E" || string(tab1[i+1][0]) == "I" || string(tab1[i+1][0]) == "O" || string(tab1[i+1][0]) == "U" || string(tab1[i+1][0]) == "H") {
-			tab1[i] = "an"
-		}
-		if tab1[i] == "A" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
-			tab1[i] = "An"
-		}
-		if tab1[i] == "A" && (string(tab1[i+1][0]) == "A" || string(tab1[i+1][0]) == "E" || string(tab1[i+1][0]) == "I" || string(tab1[i+1][0]) == "O" || string(tab1[i+1][0]) == "U" || string(tab1[i+1][0]) == "H") {
-			tab1[i] = "AN"
+		if len(tab1) > 1 {
+			if tab1[i] == "a" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
+				tab1[i] = "an"
+			}
+			if tab1[i] == "a" && (string(tab1[i+1][0]) == "A" || string(tab1[i+1][0]) == "E" || string(tab1[i+1][0]) == "I" || string(tab1[i+1][0]) == "O" || string(tab1[i+1][0]) == "U" || string(tab1[i+1][0]) == "H") {
+				tab1[i] = "an"
+			}
+			if tab1[i] == "A" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
+				tab1[i] = "An"
+			}
+			if tab1[i] == "A" && (string(tab1[i+1][0]) == "A" || string(tab1[i+1][0]) == "E" || string(tab1[i+1][0]) == "I" || string(tab1[i+1][0]) == "O" || string(tab1[i+1][0]) == "U" || string(tab1[i+1][0]) == "H") {
+				tab1[i] = "AN"
+			}
 		}
 	}
 	return tab1
@@ -383,37 +384,37 @@ func Result(out string, tab1 []string) {
 }
 
 func main() {
-	args := os.Args[1:]
-	if len(args) == 2 {
-		inp := args[0]
-		out := args[1]
-		if inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-			fmt.Println("Please add two text files")
-			return
-		} else {
-			// Recuperation du texte dans le premier fichier texte
-			file, _ := ioutil.ReadFile(inp)
-			content := string(file)
-			// Placement de tout les mots separer par un espace dans le tableau
-			var tab []string
-			var tab1 []string
-			tab = Spliter(content)
-			// Gestion instance
-			tab = Instance(tab)
-			// Suppression Instance
-			tab1 = DelInstance(tab)
-			// Gestion Ponctuation
-			tab1 = Ponct(tab1)
-			// Gestion "'"
-			tab1 = Griffe(tab1)
-			// Gestion Voyelles
-			tab1 = Vowel(tab1)
-			// Gestion Resultat
-			Result(out, tab1)
-		}
-	} else {
-		fmt.Println("Please add two text files")
-	}
+	// args := os.Args[1:]
+	// if len(args) == 2 {
+	// 	inp := args[0]
+	// 	out := args[1]
+	// 	if len(inp) < 4 || len(out) < 4 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+	// 		fmt.Println("Please add two text files")
+	// 		return
+	// 	} else {
+	// 		// Recuperation du texte dans le premier fichier texte
+	// 		file, _ := ioutil.ReadFile(inp)
+	content := "'dkvdjk ' 'fdfdofd '" // string(file)
+	// Placement de tout les mots separer par un espace dans le tableau
+	var tab []string
+	var tab1 []string
+	tab = Spliter(content)
+	// Gestion instance
+	tab = Instance(tab)
+	// Suppression Instance
+	tab1 = DelInstance(tab)
+	// Gestion Ponctuation
+	tab1 = Ponct(tab1)
+	// Gestion "'"
+	tab1 = Griffe(tab1)
+	// Gestion Voyelles
+	tab1 = Vowel(tab1)
+	// Gestion Resultat
+	// 		Result(out, tab1)
+	// 	}
+	// } else {
+	// 	fmt.Println("Please add two text files")
+	// }
 }
 
 func isNum(s string) bool {

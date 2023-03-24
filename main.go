@@ -227,7 +227,7 @@ func Ponct(tab1 []string) []string {
 	tab1 = tmp
 	tmp = nil
 	for i := 0; i < len(tab1); i++ {
-		if string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";" {
+		if len(tab1[i]) > 1 && (string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";") {
 			if i != len(tab1)-1 && string(tab1[i][1]) != "." {
 				tab1[i-1] = tab1[i-1] + string(tab1[i][0])
 				tab1[i] = tab1[i][1:]
@@ -240,7 +240,7 @@ func Ponct(tab1 []string) []string {
 		}
 	}
 	for i := 0; i < len(tab1); i++ {
-		if string(tab1[i]) == "..." || string(tab1[i]) == "?!" {
+		if i > 0 && (string(tab1[i]) == "..." || string(tab1[i]) == "?!") {
 			tab1[i-1] = tab1[i-1] + string(tab1[i])
 			tab1[i] = ""
 		}
@@ -420,6 +420,7 @@ func main() {
 			tab1 = Ponct(tab1)
 			// Gestion "'"
 			tab1 = Griffe(tab1)
+			tab1 = Ponct(tab1)
 			// Gestion Voyelles
 			tab1 = Vowel(tab1)
 			// Gestion Resultat

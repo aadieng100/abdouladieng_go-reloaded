@@ -33,6 +33,10 @@ func Spliter(content string) []string {
 					fmt.Println("Parentheses must be closed.")
 					os.Exit(0)
 				}
+				if string(content[i]) == "(" {
+					fmt.Println("Parentheses must be closed before open an other.")
+					os.Exit(0)
+				}
 				str += string(content[i])
 				i++
 			}
@@ -253,40 +257,17 @@ func Griffe(tab1 []string) []string {
 	var tmp []string
 	pair := 0
 	for i := 0; i < len(tab1); i++ {
+		if len(tab1[i]) > 1 && i > 0 && tab1[i-1] == "'" {
+			tab1[i] = tab1[i-1] + tab1[i]
+			tab1[i-1] = ""
+			pair = 1
+			i -= 1
+		}
 		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
 			pair = 1
 			if len(tab1[i]) > 2 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 1 && string(tab1[i][len(tab1[i])-2]) != "'" {
 				pair = 0
 				continue
-			}
-		}
-		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
-			tab1[i+1] = tab1[i] + tab1[i+1]
-			tab1[i] = ""
-			pair = 1
-		}
-		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 && i > 0 {
-			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
-				str2 := ""
-				for j := 1; j < len(tab1[i]); j++ {
-					str2 += string(tab1[i][j])
-				}
-				if i > 0 {
-					tab1[i] = str2
-					tab1[i-1] = tab1[i-1] + "'"
-					if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
-						pair = 1
-					} else {
-						pair = 0
-					}
-				}
-			}
-		}
-		if i-1 > 0 && string(tab1[i-1]) != "" {
-			if len(tab1[i]) == 2 && string(tab1[i][0]) == "'" && pair == 1 {
-				tab1[i-1] = tab1[i-1] + tab1[i]
-				tab1[i] = ""
-				pair = 0
 			}
 		}
 		if i > 0 && string(tab1[i-1]) != "" {
@@ -307,6 +288,39 @@ func Griffe(tab1 []string) []string {
 		if i == len(tab1) {
 			break
 		}
+		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
+			tab1[i+1] = tab1[i] + tab1[i+1]
+			tab1[i] = ""
+			pair = 1
+		}
+		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
+			pair = 1
+			if len(tab1[i]) > 2 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 1 && string(tab1[i][len(tab1[i])-2]) != "'" {
+				pair = 0
+				continue
+			}
+		}
+		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 && i > 0 {
+			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
+				str2 := tab1[i][1:]
+				if i > 0 {
+					tab1[i] = str2
+					tab1[i-1] = tab1[i-1] + "'"
+					if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
+						pair = 1
+					} else {
+						pair = 0
+					}
+				}
+			}
+		}
+		if i > 0 && string(tab1[i-1]) != "" {
+			if len(tab1[i]) == 2 && string(tab1[i][0]) == "'" && pair == 1 {
+				tab1[i-1] = tab1[i-1] + tab1[i]
+				tab1[i] = ""
+				pair = 0
+			}
+		}
 		for i := 0; i < len(tab1); i++ {
 			if tab1[i] != "" {
 				tmp = append(tmp, tab1[i])
@@ -318,32 +332,21 @@ func Griffe(tab1 []string) []string {
 		if i == len(tab1) {
 			break
 		}
-		if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" {
-			pair = 0
-		}
-		if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 0 {
-			str2 := ""
-			for j := 0; j < len(tab1[i])-1; j++ {
-				str2 += string(tab1[i][j])
-			}
-			if i+1 < len(tab1) {
-				tab1[i] = str2
-				tab1[i+1] = "'" + tab1[i+1]
-				if string(tab1[i+1][len(tab1[i+1])-1]) != "'" {
-					pair = 1
-				} else {
-					pair = 0
-				}
-			}
-		}
-		for i := 0; i < len(tab1); i++ {
-			if tab1[i] != "" {
-				tmp = append(tmp, tab1[i])
-			}
-		}
-		tab1 = nil
-		tab1 = tmp
-		tmp = nil
+		// if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" {
+		// 	pair = 0
+		// }
+		// if len(tab1[i]) > 1 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 0 {
+		// 	str2 := tab1[i][:len(tab1[i])-1]
+		// 	if i+1 < len(tab1) {
+		// 		tab1[i] = str2
+		// 		tab1[i+1] = "'" + tab1[i+1]
+		// 		if string(tab1[i+1][len(tab1[i+1])-1]) != "'" {
+		// 			pair = 1
+		// 		} else {
+		// 			pair = 0
+		// 		}
+		// 	}
+		// }
 	}
 	return tab1
 }
@@ -388,13 +391,13 @@ func main() {
 	// if len(args) == 2 {
 	// 	inp := args[0]
 	// 	out := args[1]
-	// 	if len(inp) < 4 || len(out) < 4 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+	// 	if len(inp) < 5 || len(out) < 5 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
 	// 		fmt.Println("Please add two text files")
 	// 		return
 	// 	} else {
 	// 		// Recuperation du texte dans le premier fichier texte
 	// 		file, _ := ioutil.ReadFile(inp)
-	content := "'dkvdjk ' 'fdfdofd '" // string(file)
+	content := "'dkvdjk'' fdfdofd '" // string(file)
 	// Placement de tout les mots separer par un espace dans le tableau
 	var tab []string
 	var tab1 []string

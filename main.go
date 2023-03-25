@@ -29,12 +29,12 @@ func Spliter(content string) []string {
 		}
 		// Je met dans le tableau comme suit [..., "(cap, 10)", "'I am xander'", ...]
 		if string(content[i]) == "(" {
+			c := i
 			for string(content[i]) != ")" {
 				if i == len(content)-1 && string(content[i]) != ")" {
 					fmt.Println("Parentheses must be closed.")
 					os.Exit(0)
-				}
-				if string(content[i]) == "(" {
+				} else if string(content[i]) == "(" && i != c {
 					fmt.Println("Parentheses must be closed before open an other.")
 					os.Exit(0)
 				}
@@ -228,7 +228,7 @@ func Ponct(tab1 []string) []string {
 	tmp = nil
 	for i := 0; i < len(tab1); i++ {
 		if len(tab1[i]) > 1 && (string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";") {
-			if i != len(tab1)-1 && string(tab1[i][1]) != "." {
+			if i > 0 && i != len(tab1)-1 && string(tab1[i][1]) != "." {
 				tab1[i-1] = tab1[i-1] + string(tab1[i][0])
 				tab1[i] = tab1[i][1:]
 			} else {
@@ -302,7 +302,7 @@ func Griffe(tab1 []string) []string {
 			}
 		}
 		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 && i > 0 {
-			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
+			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" && len(tab1[i-1]) > 1 {
 				str2 := tab1[i][1:]
 				if i > 0 {
 					tab1[i] = str2

@@ -218,6 +218,21 @@ func Ponct(tab1 []string) []string {
 			tab1[i-1] = tab1[i-1] + tab1[i]
 		}
 	}
+	for i := 1; i < len(tab1); i++ {
+		if string(tab1[i]) == "." && string(tab1[i-1][len(tab1[i-1])-1]) == "." {
+			tab1[i-1] = tab1[i-1] + tab1[i]
+			tab1[i] = ""
+			i -= 1
+		}
+		for i := 0; i < len(tab1); i++ {
+			if tab1[i] != "" {
+				tmp = append(tmp, tab1[i])
+			}
+		}
+		tab1 = nil
+		tab1 = tmp
+		tmp = nil
+	}
 	for i := 0; i < len(tab1); i++ {
 		if tab1[i] != "" {
 			tmp = append(tmp, tab1[i])
@@ -271,8 +286,11 @@ func Griffe(tab1 []string) []string {
 				continue
 			}
 		}
+		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && string(tab1[i][len(tab1[i])-1]) == "'" {
+			pair = 0
+		}
 		if i > 0 && string(tab1[i-1]) != "" {
-			if string(tab1[i]) == "'" && pair == 1 && i-1 >= 0 {
+			if string(tab1[i]) == "'" && pair == 1 && i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
 				tab1[i-1] = tab1[i-1] + tab1[i]
 				tab1[i] = ""
 				pair = 0
@@ -302,7 +320,7 @@ func Griffe(tab1 []string) []string {
 			}
 		}
 		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 && i > 0 {
-			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" && len(tab1[i-1]) > 1 {
+			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" && len(tab1[i-1]) > 1 && string(tab1[i-1][0]) == "'" {
 				str2 := tab1[i][1:]
 				if i > 0 {
 					tab1[i] = str2
@@ -420,7 +438,7 @@ func main() {
 			tab1 = Ponct(tab1)
 			// Gestion "'"
 			tab1 = Griffe(tab1)
-			tab1 = Ponct(tab1)
+			// tab1 = Ponct(tab1)
 			// Gestion Voyelles
 			tab1 = Vowel(tab1)
 			// Gestion Resultat

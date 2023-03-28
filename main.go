@@ -269,118 +269,49 @@ func Ponct(tab1 []string) []string {
 	return tab1
 }
 
+func carGrif(tab1 []string) []string {
+	tab := []string{}
+	str := ""
+	str1 := ""
+	str = strings.Join(tab1, " ")
+	for i := 0; i < len(str); i++ {
+		if i > 0 && i+1 < len(str) {
+			if string(str[i]) == "'" && (rune(str[i-1]) >= 'a' && rune(str[i+1]) <= 'z') {
+				str1 += string(str[i])
+				continue
+			}
+		}
+		if string(str[i]) == "'" {
+			str1 += " ' "
+			continue
+		}
+		str1 += string(str[i])
+	}
+	tab = strings.Split(str1, " ")
+	return tab
+}
+
 func Griffe(tab1 []string) []string {
-	var tmp []string
-	pair := 0
+	count := 0
+	tab1 = carGrif(tab1)
 	for i := 0; i < len(tab1); i++ {
-		if len(tab1[i]) > 1 && i > 0 && tab1[i-1] == "'" {
-			tab1[i] = tab1[i-1] + tab1[i]
-			tab1[i-1] = ""
-			pair = 1
-			i -= 1
+		if i+1 < len(tab1) && string(tab1[i]) == "'" && count == 0 {
+			tab1[i+1] = "'" + tab1[i+1]
+			count = 1
 		}
-		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
-			pair = 1
-			if len(tab1[i]) > 2 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 1 && string(tab1[i][len(tab1[i])-2]) != "'" {
-				pair = 0
-				continue
-			}
+		if i > 0 && string(tab1[i]) == "'" && count == 1 {
+			tab1[i-1] = tab1[i-1] + "'"
+			count = 0
 		}
-		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && string(tab1[i][len(tab1[i])-1]) == "'" {
-			pair = 0
-		}
-		if i > 0 && string(tab1[i-1]) != "" {
-			if string(tab1[i]) == "'" && pair == 1 && i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
-				tab1[i-1] = tab1[i-1] + tab1[i]
-				tab1[i] = ""
-				pair = 0
-			}
-		}
-		for i := 0; i < len(tab1); i++ {
-			if tab1[i] != "" {
-				tmp = append(tmp, tab1[i])
-			}
-		}
-		tab1 = nil
-		tab1 = tmp
-		tmp = nil
-		if i == len(tab1) {
-			break
-		}
-		if string(tab1[i]) == "'" && pair == 0 && i+1 < len(tab1) {
-			tab1[i+1] = tab1[i] + tab1[i+1]
-			tab1[i] = ""
-			pair = 1
-		}
-		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
-			pair = 1
-			if len(tab1[i]) > 2 && string(tab1[i][len(tab1[i])-1]) == "'" && pair == 1 && string(tab1[i][len(tab1[i])-2]) != "'" {
-				pair = 0
-				continue
-			}
-		}
-		if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" && pair == 1 && i > 0 {
-			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" && len(tab1[i-1]) > 1 && string(tab1[i-1][0]) == "'" {
-				str2 := tab1[i][1:]
-				if i > 0 {
-					tab1[i] = str2
-					tab1[i-1] = tab1[i-1] + "'"
-					if len(tab1[i]) > 1 && string(tab1[i][0]) == "'" {
-						pair = 1
-					} else {
-						pair = 0
-					}
-				}
-			}
-		}
-		if i > 0 && string(tab1[i-1]) != "" {
-			if len(tab1[i]) == 2 && string(tab1[i][0]) == "'" && pair == 1 {
-				tab1[i-1] = tab1[i-1] + tab1[i]
-				tab1[i] = ""
-				pair = 0
-			}
-		}
-		for i := 0; i < len(tab1); i++ {
-			if tab1[i] != "" {
-				tmp = append(tmp, tab1[i])
-			}
-		}
-		tab1 = nil
-		tab1 = tmp
-		tmp = nil
-		if i == len(tab1) {
-			break
-		}
-		if len(tab1[i]) > 2 && string(tab1[i][len(tab1[i])-1]) == "'" && string(tab1[i][len(tab1[i])-2]) == "'" && pair == 1 {
-			str2 := tab1[i][:len(tab1[i])-1]
-			if i+1 < len(tab1) && string(tab1[i+1][0]) != "'" {
-				tab1[i] = str2
-				tab1[i+1] = "'" + tab1[i+1]
-				if string(tab1[i+1][len(tab1[i+1])-1]) != "'" {
-					pair = 1
-				} else {
-					pair = 0
-				}
-			}
-		}
-		if len(tab1[i]) > 2 && string(tab1[i][0]) == "'" && string(tab1[i][1]) == "'" && pair == 1 {
-			str2 := tab1[i][1:]
-			if i > 0 && string(tab1[i-1][len(tab1[i-1])-1]) != "'" {
-				tab1[i] = str2
-				tab1[i-1] = tab1[i-1] + "'"
-				if string(tab1[i][len(tab1[i])-1]) != "'" {
-					pair = 1
-				} else {
-					pair = 0
-				}
-			}
+		if string(tab1[i]) == "''" {
+			count = 0
 		}
 	}
 	return tab1
 }
 
 func Vowel(tab1 []string) []string {
-	for i := 0; i < len(tab1); i++ {
+	for i := 0; i < len(tab1)-1; i++ {
 		if len(tab1) > 1 {
 			if tab1[i] == "a" && (string(tab1[i+1][0]) == "a" || string(tab1[i+1][0]) == "e" || string(tab1[i+1][0]) == "i" || string(tab1[i+1][0]) == "o" || string(tab1[i+1][0]) == "u" || string(tab1[i+1][0]) == "h") {
 				tab1[i] = "an"

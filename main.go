@@ -2,11 +2,40 @@ package main
 
 import (
 	"fmt"
+	"io/ioutil"
 	"log"
 	"os"
 	"strconv"
 	"strings"
 )
+
+func vSpliter(s string, c int) bool {
+	test := []string{"(cap)", "(low)", "(bin)", "(hex)"}
+	test1 := []string{"(cap, ", "(low, ", "(bin, ", "(hex, ", "(up, "}
+	if c+5 < len(s) {
+		for i := 0; i < len(test); i++ {
+			if s[c:c+5] == test[i] {
+				return true
+			}
+		}
+		if s[c:c+5] == "(up, " {
+			return true
+		}
+	}
+	if c+6 < len(s) {
+		for j := 0; j < len(test1); j++ {
+			if s[c:c+6] == test1[j] {
+				return true
+			}
+		}
+	}
+	if c+4 < len(s) {
+		if s[c:c+4] == "(up)" {
+			return true
+		}
+	}
+	return false
+}
 
 func Spliter(content string) []string {
 	var str string
@@ -29,32 +58,29 @@ func Spliter(content string) []string {
 		// Je met dans le tableau comme suit [..., "(cap, 10)", "'I am xander'", ...]
 		if string(content[i]) == "(" {
 			c := i
-			for string(content[i]) != ")" {
-				if i == len(content)-1 && string(content[i]) != ")" {
-					fmt.Println("Parentheses must be closed.")
-					os.Exit(0)
-				} else if string(content[i]) == "(" && i != c {
-					fmt.Println("Parentheses must be closed before open an other.")
-					os.Exit(0)
+			if vSpliter(content, c) {
+				for string(content[i]) != ")" {
+					if i == len(content)-1 && string(content[i]) != ")" {
+						fmt.Println("Parentheses must be closed.")
+						os.Exit(0)
+					} else if string(content[i]) == "(" && i != c {
+						fmt.Println("Parentheses must be closed before open an other.")
+						os.Exit(0)
+					}
+					str += string(content[i])
+					i++
 				}
+				str += ")"
+				tab = append(tab, str)
+				str = ""
+			} else {
 				str += string(content[i])
-				i++
-			}
-			str += ")"
-			tab = append(tab, str)
-			str = ""
-		}
-		if string(content[i]) == "'" {
-			for string(content[i]) != "'" {
-				str += string(content[i])
-				i++
 			}
 		}
 		if i == len(content)-1 && str != "" {
 			tab = append(tab, str)
 		}
 	}
-	tab = Griffe(tab)
 	return tab
 }
 
@@ -118,12 +144,16 @@ func Instance(tab []string) []string {
 				if str1 == "up" {
 					if x != 0 {
 						for i := n - 1; i >= n-x; i-- {
-							tab[i] = strings.ToUpper(tab[i])
-							tab[n] = ""
-							str1 = ""
+							if !vInstance(tab[i]) {
+								tab[i] = strings.ToUpper(tab[i])
+							}
 						}
+						tab[n] = ""
+						str1 = ""
 					} else {
-						tab[n-1] = strings.ToUpper(tab[n-1])
+						if !vInstance(tab[n-1]) {
+							tab[n-1] = strings.ToUpper(tab[n-1])
+						}
 						str1 = ""
 						tab[n] = ""
 					}
@@ -132,12 +162,16 @@ func Instance(tab []string) []string {
 				} else if str1 == "low" {
 					if x != 0 {
 						for i := n - 1; i >= n-x; i-- {
-							tab[i] = strings.ToLower(tab[i])
-							str1 = ""
-							tab[n] = ""
+							if !vInstance(tab[i]) {
+								tab[i] = strings.ToLower(tab[i])
+								tab[n] = ""
+							}
 						}
+						str1 = ""
 					} else {
-						tab[n-1] = strings.ToLower(tab[n-1])
+						if !vInstance(tab[n-1]) {
+							tab[n-1] = strings.ToLower(tab[n-1])
+						}
 						str1 = ""
 						tab[n] = ""
 					}
@@ -146,14 +180,18 @@ func Instance(tab []string) []string {
 				} else if str1 == "cap" {
 					if x != 0 {
 						for i := n - 1; i >= n-x; i-- {
-							tab[i] = strings.ToLower(tab[i])
-							tab[i] = strings.Title(tab[i])
+							if !vInstance(tab[i]) {
+								tab[i] = strings.ToLower(tab[i])
+								tab[i] = strings.Title(tab[i])
+							}
 							str1 = ""
 							tab[n] = ""
 						}
 					} else {
-						tab[n-1] = strings.ToLower(tab[n-1])
-						tab[n-1] = strings.Title(tab[n-1])
+						if !vInstance(tab[n-1]) {
+							tab[n-1] = strings.ToLower(tab[n-1])
+							tab[n-1] = strings.Title(tab[n-1])
+						}
 						str1 = ""
 						tab[n] = ""
 					}
@@ -364,38 +402,38 @@ func Result(out string, tab1 []string) {
 }
 
 func main() {
-	// args := os.Args[1:]
-	// if len(args) == 2 {
-	// 	inp := args[0]
-	// 	out := args[1]
-	// 	if len(inp) < 5 || len(out) < 5 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-	// 		fmt.Println("Please add two text files")
-	// 		return
-	// 	} else {
-	// 		// Recuperation du texte dans le premier fichier texte
-	// 		file, _ := ioutil.ReadFile(inp)
-	content := "(cap)(up)(low)" // string(file)
-	// Placement de tout les mots separer par un espace dans le tableau
-	var tab []string
-	var tab1 []string
-	tab = Spliter(content)
-	// Gestion instance
-	tab = Instance(tab)
-	// Suppression Instance
-	tab1 = DelInstance(tab)
-	// Gestion Ponctuation
-	tab1 = Ponct(tab1)
-	// Gestion "'"
-	tab1 = Griffe(tab1)
-	// tab1 = Ponct(tab1)
-	// Gestion Voyelles
-	tab1 = Vowel(tab1)
-	// Gestion Resultat
-	// 		Result(out, tab1)
-	// 	}
-	// } else {
-	// 	fmt.Println("Please add two text files")
-	// }
+	args := os.Args[1:]
+	if len(args) == 2 {
+		inp := args[0]
+		out := args[1]
+		if len(inp) < 5 || len(out) < 5 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+			fmt.Println("Please add two text files")
+			return
+		} else {
+			// Recuperation du texte dans le premier fichier texte
+			file, _ := ioutil.ReadFile(inp)
+			content := string(file)
+			// Placement de tout les mots separer par un espace dans le tableau
+			var tab []string
+			var tab1 []string
+			tab = Spliter(content)
+			// Gestion instance
+			tab = Instance(tab)
+			// Suppression Instance
+			tab1 = DelInstance(tab)
+			// Gestion Ponctuation
+			tab1 = Ponct(tab1)
+			// Gestion "'"
+			tab1 = Griffe(tab1)
+			tab1 = Griffe(tab1)
+			// Gestion Voyelles
+			tab1 = Vowel(tab1)
+			// Gestion Resultat
+			Result(out, tab1)
+		}
+	} else {
+		fmt.Println("Please add two text files")
+	}
 }
 
 func isNum(s string) bool {

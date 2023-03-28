@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
 	"log"
 	"os"
 	"strconv"
@@ -55,13 +54,22 @@ func Spliter(content string) []string {
 			tab = append(tab, str)
 		}
 	}
+	tab = Griffe(tab)
 	return tab
 }
 
+func vInstance(s string) bool {
+	test := []string{"(cap)", "(low)", "(bin)", "(hex)", "(up)"}
+	for _, word := range test {
+		if s == word {
+			return true
+		}
+	}
+	return false
+}
+
 func Instance(tab []string) []string {
-	// test := []string{"(cap)", "(low)", "(bin)", "(hex)", "(up)"}
 	var str1 string
-	var tmp []string
 	// b := 0
 	// n est l'index de l'instance
 	n := 0
@@ -174,14 +182,7 @@ func Instance(tab []string) []string {
 					tab[n] = ""
 					i -= 1
 				}
-				for i := 0; i < len(tab); i++ {
-					if tab[i] != "" {
-						tmp = append(tmp, tab[i])
-					}
-				}
-				tab = nil
-				tab = tmp
-				tmp = nil
+				tab = wash(tab)
 			} else {
 				fmt.Println("Number of words to modify is superior than number of word.")
 				os.Exit(0)
@@ -224,23 +225,9 @@ func Ponct(tab1 []string) []string {
 			tab1[i] = ""
 			i -= 1
 		}
-		for i := 0; i < len(tab1); i++ {
-			if tab1[i] != "" {
-				tmp = append(tmp, tab1[i])
-			}
-		}
-		tab1 = nil
-		tab1 = tmp
-		tmp = nil
+		tab1 = wash(tab1)
 	}
-	for i := 0; i < len(tab1); i++ {
-		if tab1[i] != "" {
-			tmp = append(tmp, tab1[i])
-		}
-	}
-	tab1 = nil
-	tab1 = tmp
-	tmp = nil
+	tab1 = wash(tab1)
 	for i := 0; i < len(tab1); i++ {
 		if len(tab1[i]) > 1 && (string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";") {
 			if i > 0 && i != len(tab1)-1 && string(tab1[i][1]) != "." {
@@ -269,6 +256,25 @@ func Ponct(tab1 []string) []string {
 	return tab1
 }
 
+func Vide(tab []string) bool {
+	for _, word := range tab {
+		if word == "" {
+			return true
+		}
+	}
+	return false
+}
+
+func wash(tab []string) []string {
+	tmp := []string{}
+	for _, word := range tab {
+		if word != "" {
+			tmp = append(tmp, word)
+		}
+	}
+	return tmp
+}
+
 func carGrif(tab1 []string) []string {
 	tab := []string{}
 	str := ""
@@ -276,8 +282,11 @@ func carGrif(tab1 []string) []string {
 	str = strings.Join(tab1, " ")
 	for i := 0; i < len(str); i++ {
 		if i > 0 && i+1 < len(str) {
-			if string(str[i]) == "'" && (rune(str[i-1]) >= 'a' && rune(str[i+1]) <= 'z') {
+			if string(str[i]) == "'" && (rune(str[i-1]) >= 'a' && rune(str[i-1]) <= 'z') && (rune(str[i+1]) >= 'a' && rune(str[i+1]) <= 'z') {
 				str1 += string(str[i])
+				continue
+			} else if string(str[i]) == "'" && (rune(str[i-1]) < 'a' && rune(str[i-1]) > 'z') || (rune(str[i+1]) < 'a' && rune(str[i+1]) > 'z') {
+				str1 += " ' "
 				continue
 			}
 		}
@@ -288,6 +297,7 @@ func carGrif(tab1 []string) []string {
 		str1 += string(str[i])
 	}
 	tab = strings.Split(str1, " ")
+	tab = wash(tab)
 	return tab
 }
 
@@ -297,16 +307,24 @@ func Griffe(tab1 []string) []string {
 	for i := 0; i < len(tab1); i++ {
 		if i+1 < len(tab1) && string(tab1[i]) == "'" && count == 0 {
 			tab1[i+1] = "'" + tab1[i+1]
+			tab1[i] = ""
 			count = 1
 		}
 		if i > 0 && string(tab1[i]) == "'" && count == 1 {
 			tab1[i-1] = tab1[i-1] + "'"
+			tab1[i] = ""
 			count = 0
 		}
 		if string(tab1[i]) == "''" {
 			count = 0
 		}
+		if Vide(tab1) {
+			tab1 = wash(tab1)
+			i -= 1
+		}
 	}
+	tab1 = wash(tab1)
+	tab1 = Ponct(tab1)
 	return tab1
 }
 
@@ -346,38 +364,38 @@ func Result(out string, tab1 []string) {
 }
 
 func main() {
-	args := os.Args[1:]
-	if len(args) == 2 {
-		inp := args[0]
-		out := args[1]
-		if len(inp) < 5 || len(out) < 5 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-			fmt.Println("Please add two text files")
-			return
-		} else {
-			// Recuperation du texte dans le premier fichier texte
-			file, _ := ioutil.ReadFile(inp)
-			content := string(file)
-			// Placement de tout les mots separer par un espace dans le tableau
-			var tab []string
-			var tab1 []string
-			tab = Spliter(content)
-			// Gestion instance
-			tab = Instance(tab)
-			// Suppression Instance
-			tab1 = DelInstance(tab)
-			// Gestion Ponctuation
-			tab1 = Ponct(tab1)
-			// Gestion "'"
-			tab1 = Griffe(tab1)
-			// tab1 = Ponct(tab1)
-			// Gestion Voyelles
-			tab1 = Vowel(tab1)
-			// Gestion Resultat
-			Result(out, tab1)
-		}
-	} else {
-		fmt.Println("Please add two text files")
-	}
+	// args := os.Args[1:]
+	// if len(args) == 2 {
+	// 	inp := args[0]
+	// 	out := args[1]
+	// 	if len(inp) < 5 || len(out) < 5 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
+	// 		fmt.Println("Please add two text files")
+	// 		return
+	// 	} else {
+	// 		// Recuperation du texte dans le premier fichier texte
+	// 		file, _ := ioutil.ReadFile(inp)
+	content := "(cap)(up)(low)" // string(file)
+	// Placement de tout les mots separer par un espace dans le tableau
+	var tab []string
+	var tab1 []string
+	tab = Spliter(content)
+	// Gestion instance
+	tab = Instance(tab)
+	// Suppression Instance
+	tab1 = DelInstance(tab)
+	// Gestion Ponctuation
+	tab1 = Ponct(tab1)
+	// Gestion "'"
+	tab1 = Griffe(tab1)
+	// tab1 = Ponct(tab1)
+	// Gestion Voyelles
+	tab1 = Vowel(tab1)
+	// Gestion Resultat
+	// 		Result(out, tab1)
+	// 	}
+	// } else {
+	// 	fmt.Println("Please add two text files")
+	// }
 }
 
 func isNum(s string) bool {

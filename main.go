@@ -11,8 +11,8 @@ import (
 
 func vSpliter(s string, c int) bool {
 	test := []string{"(cap)", "(low)", "(bin)", "(hex)"}
-	test1 := []string{"(cap, ", "(low, ", "(bin, ", "(hex, ", "(up, "}
-	if c+5 < len(s) {
+	test1 := []string{"(cap, ", "(low, ", "(up, "}
+	if c+5 <= len(s) {
 		for i := 0; i < len(test); i++ {
 			if s[c:c+5] == test[i] {
 				return true
@@ -22,14 +22,14 @@ func vSpliter(s string, c int) bool {
 			return true
 		}
 	}
-	if c+6 < len(s) {
+	if c+6 <= len(s) {
 		for j := 0; j < len(test1); j++ {
 			if s[c:c+6] == test1[j] {
 				return true
 			}
 		}
 	}
-	if c+4 < len(s) {
+	if c+4 <= len(s) {
 		if s[c:c+4] == "(up)" {
 			return true
 		}
@@ -94,204 +94,151 @@ func vInstance(s string) bool {
 	return false
 }
 
+func gInstance(tab []string, i int) []string {
+	if tab[i] == "(up)" {
+		tab[i-1] = strings.ToUpper(tab[i-1])
+		tab[i] = ""
+	} else if tab[i] == "(cap)" {
+		tab[i-1] = strings.ToLower(tab[i-1])
+		tab[i-1] = strings.Title(tab[i-1])
+		tab[i] = ""
+	} else if tab[i] == "(low)" {
+		tab[i-1] = strings.ToLower(tab[i-1])
+		tab[i] = ""
+	} else if tab[i] == "(bin)" {
+		num := tab[i-1]
+		dec, err := strconv.ParseInt(num, 2, 64)
+		if err != nil {
+			fmt.Println("The caractere cannot be convert to decimal.")
+			os.Exit(0)
+		}
+		tab[i-1] = strconv.Itoa(int(dec))
+		tab[i] = ""
+	} else if tab[i] == "(hex)" {
+		num := tab[i-1]
+		dec, err := strconv.ParseInt(num, 16, 64)
+		if err != nil {
+			fmt.Println("The caractere cannot be convert to decimal.")
+			os.Exit(0)
+		}
+		tab[i-1] = strconv.Itoa(int(dec))
+		tab[i] = ""
+	}
+	tab = wash(tab)
+	return tab
+}
+
+func gInstanceNum(tab []string, i int) []string {
+	s := tab[i]
+	j := 6
+	ins := i
+	str := ""
+	if s[:6] == "(cap, " {
+		for string(s[j]) != ")" {
+			str += string(s[j])
+			j++
+		}
+		n, err := strconv.Atoi(str)
+		if err != nil {
+			return tab
+		} else if n > 0 && n <= i {
+			for k := n; k > 0; k-- {
+				tab[i-1] = strings.ToLower(tab[i-1])
+				tab[i-1] = strings.Title(tab[i-1])
+				i--
+			}
+			tab[ins] = ""
+		} else if n > i {
+			fmt.Println("Number of words to modify is superior than number of word.")
+			os.Exit(0)
+		}
+	} else if s[:6] == "(low, " {
+		for string(s[j]) != ")" {
+			str += string(s[j])
+			j++
+		}
+		n, err := strconv.Atoi(str)
+		if err != nil {
+			return tab
+		} else if n > 0 && n <= i {
+			for k := n; k > 0; k-- {
+				tab[i-1] = strings.ToLower(tab[i-1])
+				i--
+			}
+			tab[ins] = ""
+		} else if n > i {
+			fmt.Println("Number of words to modify is superior than number of word.")
+			os.Exit(0)
+		}
+	} else {
+		j = 5
+		for string(s[j]) != ")" {
+			str += string(s[j])
+			j++
+		}
+		n, err := strconv.Atoi(str)
+		if err != nil {
+			return tab
+		} else if n > 0 && n <= i {
+			for k := n; k > 0; k-- {
+				tab[i-1] = strings.ToUpper(tab[i-1])
+				i--
+			}
+			tab[ins] = ""
+		} else if n > i {
+			fmt.Println("Number of words to modify is superior than number of word.")
+			os.Exit(0)
+		}
+	}
+	tab = wash(tab)
+	return tab
+}
+
 func Instance(tab []string) []string {
-	var str1 string
-	// b := 0
-	// n est l'index de l'instance
-	n := 0
-	// x est le nombre de mot a modifié
-	x := 0
 	for i := 0; i < len(tab); i++ {
-		if i > 0 && string(tab[i][0]) == "(" {
-			n = i
-			a := tab[n]
-			m := ""
-			for i := 0; i < len(a)-1; i++ {
-				if i > 0 && i < len(a)-1 {
-					if !isNum(string(a[i])) && a[i] != ',' && a[i] != ' ' && a[i] != ';' && a[i] != '!' && a[i] != '?' && a[i] != '\'' {
-						str1 += string(a[i])
-					}
-					if isNum(string(a[i])) {
-						for i < len(a)-1 {
-							if !isNum(string(a[i])) {
-								fmt.Println("Please make number only number in instance.")
-								os.Exit(0)
-							}
-							m += string(a[i])
-							i++
-						}
-						x, _ = strconv.Atoi(m)
-						if x == 0 {
-							fmt.Println("Please enter a number superior than 0 in instances.")
-							os.Exit(0)
-						}
-					}
-					if i == len(a)-2 && (str1 != "up" && str1 != "cap" && str1 != "low" && str1 != "bin" && str1 != "hex") {
-						str1 = ""
-					}
-				}
+		l := len(tab)
+		if i > 0 && vSpliter(tab[i], 0) && vInstance(tab[i]) {
+			tab = gInstance(tab, i)
+			if l != len(tab) {
+				i--
 			}
-			if a[len(a)-(len(m)+2)] == '-' {
-				fmt.Println("Number in instance can't be negative.")
-				os.Exit(0)
-			}
-			if len(tab[i]) > 5 && (string(tab[i][:4]) == "(bin" || string(tab[i][:4]) == "(hex") {
-				fmt.Println("Only (up), (low), (cap) can take <number>.")
-				os.Exit(0)
-			}
-			// Gestion instances
-			if n >= x && tab[n] != tab[0] {
-				if str1 == "up" {
-					if x != 0 {
-						for i := n - 1; i >= n-x; i-- {
-							if !vInstance(tab[i]) {
-								tab[i] = strings.ToUpper(tab[i])
-							}
-						}
-						tab[n] = ""
-						str1 = ""
-					} else {
-						if !vInstance(tab[n-1]) {
-							tab[n-1] = strings.ToUpper(tab[n-1])
-						}
-						str1 = ""
-						tab[n] = ""
-					}
-					x = 0
-					i -= 1
-				} else if str1 == "low" {
-					if x != 0 {
-						for i := n - 1; i >= n-x; i-- {
-							if !vInstance(tab[i]) {
-								tab[i] = strings.ToLower(tab[i])
-								tab[n] = ""
-							}
-						}
-						str1 = ""
-					} else {
-						if !vInstance(tab[n-1]) {
-							tab[n-1] = strings.ToLower(tab[n-1])
-						}
-						str1 = ""
-						tab[n] = ""
-					}
-					x = 0
-					i -= 1
-				} else if str1 == "cap" {
-					if x != 0 {
-						for i := n - 1; i >= n-x; i-- {
-							if !vInstance(tab[i]) {
-								tab[i] = strings.ToLower(tab[i])
-								tab[i] = strings.Title(tab[i])
-							}
-							str1 = ""
-							tab[n] = ""
-						}
-					} else {
-						if !vInstance(tab[n-1]) {
-							tab[n-1] = strings.ToLower(tab[n-1])
-							tab[n-1] = strings.Title(tab[n-1])
-						}
-						str1 = ""
-						tab[n] = ""
-					}
-					x = 0
-					i -= 1
-				} else if str1 == "hex" {
-					num := tab[n-1]
-					dec, err := strconv.ParseInt(num, 16, 64)
-					if err != nil {
-						fmt.Println("The caractere cannot be convert to decimal.")
-						os.Exit(0)
-					}
-					tab[n-1] = strconv.Itoa(int(dec))
-					str1 = ""
-					tab[n] = ""
-					i -= 1
-				} else if str1 == "bin" {
-					num := tab[n-1]
-					dec, err := strconv.ParseInt(num, 2, 64)
-					if err != nil {
-						fmt.Println("The caractere cannot be convert to decimal.")
-						os.Exit(0)
-					}
-					tab[n-1] = strconv.Itoa(int(dec))
-					str1 = ""
-					tab[n] = ""
-					i -= 1
-				}
-				tab = wash(tab)
-			} else {
-				fmt.Println("Number of words to modify is superior than number of word.")
-				os.Exit(0)
+			continue
+		}
+		if i > 0 && vSpliter(tab[i], 0) && !vInstance(tab[i]) {
+			tab = gInstanceNum(tab, i)
+			if l != len(tab) {
+				i--
 			}
 		}
 	}
 	return tab
 }
 
-func DelInstance(tab []string) []string {
-	var tab1 []string
-	for i, word := range tab {
-		if (len(tab[i]) > 4 && len(tab[i]) <= 9) && (string(tab[i][:5]) == "(cap)" || string(tab[i][:5]) == "(low)" || string(tab[i][:5]) == "(hex)" || string(tab[i][:5]) == "(bin)") {
-			tab[i] = ""
-		} else if (len(tab[i]) > 4 && len(tab[i]) <= 9) && (string(tab[i][:5]) == "(cap," || string(tab[i][:5]) == "(low," || string(tab[i][:3]) == "(up") {
-			tab[i] = ""
-		} else if len(tab[i]) >= 4 && (string(tab[i][:4]) == "(up)" || string(tab[i][:4]) == "(up,") {
-			tab[i] = ""
-		} else {
-			tab1 = append(tab1, word)
-		}
-	}
-	return tab1
-}
-
 func Ponct(tab1 []string) []string {
-	var tmp []string
-	for i := 0; i < len(tab1); i++ {
-		if i > 0 && (tab1[i] == "," || tab1[i] == "." || tab1[i] == "!" || tab1[i] == "?" || tab1[i] == ":" || tab1[i] == ";") {
-			tab1[i-1] = tab1[i-1] + tab1[i]
-			tab1[i] = ""
+	tab := []string{}
+	str := ""
+	str1 := ""
+	str = strings.Join(tab1, " ")
+	for i := 0; i < len(str); i++ {
+		if string(str[i]) == "." || string(str[i]) == "," || string(str[i]) == ";" || string(str[i]) == ":" || string(str[i]) == "!" || string(str[i]) == "?" || string(str[i]) == "'" {
+			str1 += " " + string(str[i]) + " "
+			continue
 		}
-		if i > 0 && tab1[i] == "!?" {
-			tab1[i-1] = tab1[i-1] + tab1[i]
-		}
+		str1 += string(str[i])
 	}
-	for i := 1; i < len(tab1); i++ {
-		if string(tab1[i]) == "." && string(tab1[i-1][len(tab1[i-1])-1]) == "." {
-			tab1[i-1] = tab1[i-1] + tab1[i]
-			tab1[i] = ""
-			i -= 1
-		}
-		tab1 = wash(tab1)
-	}
-	tab1 = wash(tab1)
-	for i := 0; i < len(tab1); i++ {
-		if len(tab1[i]) > 1 && (string(tab1[i][0]) == "." || string(tab1[i][0]) == "," || string(tab1[i][0]) == "!" || string(tab1[i][0]) == "?" || string(tab1[i][0]) == ":" || string(tab1[i][0]) == ";") {
-			if i > 0 && i != len(tab1)-1 && string(tab1[i][1]) != "." {
-				tab1[i-1] = tab1[i-1] + string(tab1[i][0])
-				tab1[i] = tab1[i][1:]
-			} else {
-				if i > 0 {
-					tab1[i-1] = tab1[i-1] + string(tab1[i])
-					tab1 = tab1[:len(tab1)-1]
-				}
+	tab = strings.Split(str1, " ")
+	for i := 0; i < len(tab); i++ {
+		if i > 0 {
+			if tab[i] == "." || tab[i] == "," || tab[i] == ";" || tab[i] == "!" || tab[i] == "?" || tab[i] == "'" || tab[i] == ":" {
+				tab[i-1] = tab[i-1] + tab[i]
+				tab[i] = ""
+				tab = wash(tab)
+				i -= 1
 			}
 		}
 	}
-	for i := 0; i < len(tab1); i++ {
-		if i > 0 && (string(tab1[i]) == "..." || string(tab1[i]) == "?!") {
-			tab1[i-1] = tab1[i-1] + string(tab1[i])
-			tab1[i] = ""
-		}
-		if tab1[i] != "" {
-			tmp = append(tmp, tab1[i])
-		}
-	}
-	tab1 = nil
-	tab1 = tmp
-	tmp = nil
-	return tab1
+	tab = wash(tab)
+	return tab
 }
 
 func Vide(tab []string) bool {
@@ -362,7 +309,6 @@ func Griffe(tab1 []string) []string {
 		}
 	}
 	tab1 = wash(tab1)
-	tab1 = Ponct(tab1)
 	return tab1
 }
 
@@ -419,10 +365,8 @@ func main() {
 			tab = Spliter(content)
 			// Gestion instance
 			tab = Instance(tab)
-			// Suppression Instance
-			tab1 = DelInstance(tab)
 			// Gestion Ponctuation
-			tab1 = Ponct(tab1)
+			tab1 = Ponct(tab)
 			// Gestion "'"
 			tab1 = Griffe(tab1)
 			tab1 = Griffe(tab1)

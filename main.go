@@ -227,6 +227,7 @@ func Ponct(tab1 []string) []string {
 		str1 += string(str[i])
 	}
 	tab = strings.Split(str1, " ")
+	tab = wash(tab)
 	for i := 0; i < len(tab); i++ {
 		if i > 0 {
 			if tab[i] == "." || tab[i] == "," || tab[i] == ";" || tab[i] == "!" || tab[i] == "?" || tab[i] == "'" || tab[i] == ":" {

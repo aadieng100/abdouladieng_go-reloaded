@@ -220,7 +220,7 @@ func Ponct(tab1 []string) []string {
 	str1 := ""
 	str = strings.Join(tab1, " ")
 	for i := 0; i < len(str); i++ {
-		if string(str[i]) == "." || string(str[i]) == "," || string(str[i]) == ";" || string(str[i]) == ":" || string(str[i]) == "!" || string(str[i]) == "?" || string(str[i]) == "'" {
+		if string(str[i]) == "." || string(str[i]) == "," || string(str[i]) == ";" || string(str[i]) == ":" || string(str[i]) == "!" || string(str[i]) == "?" {
 			str1 += " " + string(str[i]) + " "
 			continue
 		}
@@ -230,7 +230,7 @@ func Ponct(tab1 []string) []string {
 	tab = wash(tab)
 	for i := 0; i < len(tab); i++ {
 		if i > 0 {
-			if tab[i] == "." || tab[i] == "," || tab[i] == ";" || tab[i] == "!" || tab[i] == "?" || tab[i] == "'" || tab[i] == ":" {
+			if tab[i] == "." || tab[i] == "," || tab[i] == ";" || tab[i] == "!" || tab[i] == "?" || tab[i] == ":" {
 				tab[i-1] = tab[i-1] + tab[i]
 				tab[i] = ""
 				tab = wash(tab)

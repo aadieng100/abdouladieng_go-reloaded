@@ -55,7 +55,7 @@ func Spliter(content string) []string {
 		if string(content[i]) == "," || string(content[i]) == "." || string(content[i]) == "!" || string(content[i]) == "?" || string(content[i]) == ":" || string(content[i]) == ";" {
 			tab = append(tab, string(content[i]))
 		}
-		// Je met dans le tableau comme suit [..., "(cap, 10)", "'I am xander'", ...]
+		// Je met dans le tableau comme suit [..., "(cap, 10)", ...]
 		if string(content[i]) == "(" {
 			c := i
 			if vSpliter(content, c) {

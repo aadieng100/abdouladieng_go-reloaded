@@ -282,7 +282,6 @@ func carGrif(tab1 []string) []string {
 		}
 		str1 += string(str[i])
 	}
-	// fmt.Println(str1)
 	tab = strings.Split(str1, " ")
 	tab = wash(tab)
 	return tab

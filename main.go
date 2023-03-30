@@ -268,10 +268,10 @@ func carGrif(tab1 []string) []string {
 	str = strings.Join(tab1, " ")
 	for i := 0; i < len(str); i++ {
 		if i > 0 && i+1 < len(str) {
-			if string(str[i]) == "'" && (rune(str[i-1]) >= 'a' && rune(str[i-1]) <= 'z') && (rune(str[i+1]) >= 'a' && rune(str[i+1]) <= 'z') {
+			if string(str[i]) == "'" && ((rune(str[i-1]) >= 'a' && rune(str[i-1]) <= 'z') || (rune(str[i-1]) >= 'A' && rune(str[i-1]) <= 'Z') || (rune(str[i-1]) >= '1' && rune(str[i-1]) <= '9')) && ((rune(str[i+1]) >= 'a' && rune(str[i+1]) <= 'z') || (rune(str[i+1]) >= 'A' && rune(str[i+1]) <= 'Z') || (rune(str[i+1]) >= '0' && rune(str[i+1]) <= '9')) {
 				str1 += string(str[i])
 				continue
-			} else if string(str[i]) == "'" && (rune(str[i-1]) < 'a' && rune(str[i-1]) > 'z') || (rune(str[i+1]) < 'a' && rune(str[i+1]) > 'z') {
+			} else if string(str[i]) == "'" && ((rune(str[i-1]) < 'a' && rune(str[i-1]) > 'z') && (rune(str[i-1]) < 'A' && rune(str[i-1]) > 'Z') && (rune(str[i-1]) < '0' && rune(str[i-1]) > '9')) || ((rune(str[i+1]) < 'a' && rune(str[i+1]) > 'z') && (rune(str[i+1]) < 'A' && rune(str[i+1]) > 'Z') && (rune(str[i+1]) < '0' && rune(str[i+1]) > '9')) {
 				str1 += " ' "
 				continue
 			}
@@ -282,6 +282,7 @@ func carGrif(tab1 []string) []string {
 		}
 		str1 += string(str[i])
 	}
+	// fmt.Println(str1)
 	tab = strings.Split(str1, " ")
 	tab = wash(tab)
 	return tab
@@ -311,6 +312,32 @@ func Griffe(tab1 []string) []string {
 	}
 	tab1 = wash(tab1)
 	return tab1
+}
+
+func revPonc(tab []string) []string {
+	for i := 0; i < len(tab); i++ {
+		if string(tab[i][len(tab[i])-1]) == "." || string(tab[i][len(tab[i])-1]) == ":" || string(tab[i][len(tab[i])-1]) == ";" || string(tab[i][len(tab[i])-1]) == "," || string(tab[i][len(tab[i])-1]) == "!" || string(tab[i][len(tab[i])-1]) == "?" {
+			if i+1 < len(tab) && string(tab[i+1][0]) == "'" {
+				tab[i+1] = tab[i] + tab[i+1]
+				tab[i] = ""
+				tab = wash(tab)
+				if i > 0 {
+					i--
+				}
+			}
+		}
+		if string(tab[i][0]) == "." || string(tab[i][0]) == ":" || string(tab[i][0]) == ";" || string(tab[i][0]) == "," || string(tab[i][0]) == "!" || string(tab[i][0]) == "?" {
+			if i > 0 && string(tab[i-1][len(tab[i-1])-1]) == "'" {
+				tab[i-1] = tab[i-1] + tab[i]
+				tab[i] = ""
+				tab = wash(tab)
+				if i > 0 {
+					i--
+				}
+			}
+		}
+	}
+	return tab
 }
 
 func Vowel(tab1 []string) []string {
@@ -370,7 +397,8 @@ func main() {
 			tab1 = Ponct(tab)
 			// Gestion "'"
 			tab1 = Griffe(tab1)
-			tab1 = Griffe(tab1)
+			// Revision des Ponctuation
+			tab1 = revPonc(tab1)
 			// Gestion Voyelles
 			tab1 = Vowel(tab1)
 			// Gestion Resultat

@@ -387,7 +387,7 @@ func main() {
 		inp := args[0]
 		out := args[1]
 		if len(inp) < 5 || len(out) < 5 || inp[len(inp)-4:] != ".txt" || (out[len(out)-4:]) != ".txt" {
-			fmt.Println("Please add two text files")
+			fmt.Println("Please add two text files.")
 			return
 		} else {
 			// Recuperation du texte dans le premier fichier texte
@@ -411,7 +411,7 @@ func main() {
 			Result(out, tab1)
 		}
 	} else {
-		fmt.Println("Please add two text files")
+		fmt.Println("Please add two text files.")
 	}
 }
 

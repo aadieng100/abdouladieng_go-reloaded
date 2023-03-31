@@ -359,7 +359,7 @@ func Vowel(tab1 []string) []string {
 				tab1[i] = "An"
 			}
 			if tab1[i] == "A" && (string(tab1[i+1][0]) == "A" || string(tab1[i+1][0]) == "E" || string(tab1[i+1][0]) == "I" || string(tab1[i+1][0]) == "O" || string(tab1[i+1][0]) == "U" || string(tab1[i+1][0]) == "H") {
-				tab1[i] = "AN"
+				tab1[i] = "An"
 			}
 		}
 	}

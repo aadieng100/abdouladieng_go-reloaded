@@ -265,6 +265,7 @@ func carGrif(tab1 []string) []string {
 	tab := []string{}
 	str := ""
 	str1 := ""
+	count := 0
 	str = strings.Join(tab1, " ")
 	for i := 0; i < len(str); i++ {
 		if i > 0 && i+1 < len(str) {
@@ -273,14 +274,20 @@ func carGrif(tab1 []string) []string {
 				continue
 			} else if string(str[i]) == "'" && ((rune(str[i-1]) < 'a' && rune(str[i-1]) > 'z') && (rune(str[i-1]) < 'A' && rune(str[i-1]) > 'Z') && (rune(str[i-1]) < '0' && rune(str[i-1]) > '9')) || ((rune(str[i+1]) < 'a' && rune(str[i+1]) > 'z') && (rune(str[i+1]) < 'A' && rune(str[i+1]) > 'Z') && (rune(str[i+1]) < '0' && rune(str[i+1]) > '9')) {
 				str1 += " ' "
+				count++
 				continue
 			}
 		}
 		if string(str[i]) == "'" {
 			str1 += " ' "
+			count++
 			continue
 		}
 		str1 += string(str[i])
+	}
+	if count%2 != 0 {
+		fmt.Println("The number of single-quote must be odd-numbered.")
+		os.Exit(0)
 	}
 	tab = strings.Split(str1, " ")
 	tab = wash(tab)
@@ -315,7 +322,7 @@ func Griffe(tab1 []string) []string {
 
 func revPonc(tab []string) []string {
 	for i := 0; i < len(tab); i++ {
-		if string(tab[i][len(tab[i])-1]) == "." || string(tab[i][len(tab[i])-1]) == ":" || string(tab[i][len(tab[i])-1]) == ";" || string(tab[i][len(tab[i])-1]) == "," || string(tab[i][len(tab[i])-1]) == "!" || string(tab[i][len(tab[i])-1]) == "?" {
+		if string(tab[i][len(tab[i])-1]) == "." || string(tab[i][len(tab[i])-1]) == ";" || string(tab[i][len(tab[i])-1]) == "," || string(tab[i][len(tab[i])-1]) == "!" || string(tab[i][len(tab[i])-1]) == "?" {
 			if i+1 < len(tab) && string(tab[i+1][0]) == "'" {
 				tab[i+1] = tab[i] + tab[i+1]
 				tab[i] = ""

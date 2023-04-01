@@ -98,13 +98,25 @@ func gInstance(tab []string, i int) []string {
 	if tab[i] == "(up)" {
 		tab[i-1] = strings.ToUpper(tab[i-1])
 		tab[i] = ""
+		if i+1 < len(tab) && tab[i+1] == ")" {
+			tab[i-1] = tab[i-1] + ")"
+			tab[i+1] = ""
+		}
 	} else if tab[i] == "(cap)" {
 		tab[i-1] = strings.ToLower(tab[i-1])
 		tab[i-1] = strings.Title(tab[i-1])
 		tab[i] = ""
+		if i+1 < len(tab) && tab[i+1] == ")" {
+			tab[i-1] = tab[i-1] + ")"
+			tab[i+1] = ""
+		}
 	} else if tab[i] == "(low)" {
 		tab[i-1] = strings.ToLower(tab[i-1])
 		tab[i] = ""
+		if i+1 < len(tab) && tab[i+1] == ")" {
+			tab[i-1] = tab[i-1] + ")"
+			tab[i+1] = ""
+		}
 	} else if tab[i] == "(bin)" {
 		num := tab[i-1]
 		dec, err := strconv.ParseInt(num, 2, 64)
@@ -114,6 +126,10 @@ func gInstance(tab []string, i int) []string {
 		}
 		tab[i-1] = strconv.Itoa(int(dec))
 		tab[i] = ""
+		if i+1 < len(tab) && tab[i+1] == ")" {
+			tab[i-1] = tab[i-1] + ")"
+			tab[i+1] = ""
+		}
 	} else if tab[i] == "(hex)" {
 		num := tab[i-1]
 		dec, err := strconv.ParseInt(num, 16, 64)
@@ -123,6 +139,10 @@ func gInstance(tab []string, i int) []string {
 		}
 		tab[i-1] = strconv.Itoa(int(dec))
 		tab[i] = ""
+		if i+1 < len(tab) && tab[i+1] == ")" {
+			tab[i-1] = tab[i-1] + ")"
+			tab[i+1] = ""
+		}
 	}
 	tab = wash(tab)
 	return tab
@@ -148,6 +168,10 @@ func gInstanceNum(tab []string, i int) []string {
 				i--
 			}
 			tab[ins] = ""
+			if ins+1 < len(tab) && tab[ins+1] == ")" {
+				tab[ins-1] = tab[ins-1] + ")"
+				tab[ins+1] = ""
+			}
 		} else if n > i {
 			fmt.Println("Number of words to modify is superior than number of word.")
 			os.Exit(0)
@@ -166,6 +190,10 @@ func gInstanceNum(tab []string, i int) []string {
 				i--
 			}
 			tab[ins] = ""
+			if ins+1 < len(tab) && tab[ins+1] == ")" {
+				tab[ins-1] = tab[ins-1] + ")"
+				tab[ins+1] = ""
+			}
 		} else if n > i {
 			fmt.Println("Number of words to modify is superior than number of word.")
 			os.Exit(0)
@@ -185,6 +213,10 @@ func gInstanceNum(tab []string, i int) []string {
 				i--
 			}
 			tab[ins] = ""
+			if ins+1 < len(tab) && tab[ins+1] == ")" {
+				tab[ins-1] = tab[ins-1] + ")"
+				tab[ins+1] = ""
+			}
 		} else if n > i {
 			fmt.Println("Number of words to modify is superior than number of word.")
 			os.Exit(0)
